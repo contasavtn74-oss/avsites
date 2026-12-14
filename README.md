@@ -82,6 +82,7 @@ A venda acontece pelo WhatsApp, que já abre com a mensagem pronta do produto es
 - **Front-end sem frameworks:** HTML semântico, CSS mobile first com variáveis e JavaScript puro (IntersectionObserver, fetch e gestos de toque), com suporte a `prefers-reduced-motion`
 - **Banco:** SQLite no desenvolvimento e PostgreSQL em produção, via `DATABASE_URL`
 - **Deploy pronto** para Render (`render.yaml`) e Railway (`railway.json`), com gunicorn e WhiteNoise. Armazenamento opcional em S3 ou Cloudflare R2.
+- **Versão estática para o Netlify:** o comando `export_static` gera o site público em HTML, e os filtros do catálogo rodam no navegador (`netlify.toml`)
 - **Testes automatizados** das páginas públicas, filtros, mensagem do WhatsApp, permissões do painel e bloqueio de login
 
 ## Como rodar

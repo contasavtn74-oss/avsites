@@ -251,3 +251,26 @@ class PromotionsPageTests(TestCase):
         self.assertNotContains(home, 'href="/promocoes/"')
         self.assertNotContains(home, 'id="promocoes"')
         self.assertContains(self.client.get("/promocoes/"), "Nenhuma promoção no momento")
+
+
+class StaticExportTests(TestCase):
+    """Versão estática (Netlify)."""
+
+    def test_export_static_generates_site(self):
+        import tempfile
+        from pathlib import Path
+        from django.core.management import call_command
+        brand = Brand.objects.create(name="Lattafa")
+        Perfume.objects.create(name="Asad", brand=brand, price=Decimal("300"), promo_price=Decimal("250"))
+        with tempfile.TemporaryDirectory() as tmp, self.settings(STATIC_ROOT=Path(tmp) / "collected"):
+            out = Path(tmp) / "dist"
+            call_command("export_static", out=str(out), url="https://loja.netlify.app", verbosity=0)
+            for page in ["index.html", "catalogo/index.html", "promocoes/index.html", "sobre/index.html",
+                         "contato/index.html", "catalogo/asad-lattafa-100ml/index.html", "404.html",
+                         "sitemap.xml", "robots.txt", "_headers"]:
+                self.assertTrue((out / page).exists(), page)
+            catalog = (out / "catalogo/index.html").read_text()
+            self.assertIn("static-catalog", catalog)
+            self.assertIn('data-brand="lattafa"', catalog)
+            self.assertIn("https://loja.netlify.app/catalogo/", (out / "sitemap.xml").read_text())
+            self.assertNotIn("painel-select", "".join(p.read_text() for p in out.rglob("*.html")))

@@ -1,0 +1,11 @@
+# Netlify: publica a VERSÃO ESTÁTICA do site público (vitrine).
+# O Netlify não roda Django em produção; durante o build, o Django gera as
+# páginas em HTML (comando export_static) e o Netlify só serve os arquivos.
+# O painel do dono não existe nesta versão: para ele, use Render ou Railway.
+
+[build]
+  command = "bash netlify-build.sh"
+  publish = "dist"
+
+[build.environment]
+  PYTHON_VERSION = "3.12"

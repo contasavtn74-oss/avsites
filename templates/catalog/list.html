@@ -1,8 +1,15 @@
 {% extends "base.html" %}
-{% load store_tags %}
+{% load static store_tags %}
 {% block title %}{% if active_category %}{{ active_category.name }} – {% endif %}Catálogo de perfumes importados | Select Perfumes{% endblock %}
 {% block description %}Catálogo de perfumes importados originais{% if active_category %} – {{ active_category.name }}{% endif %}: masculinos, femininos, unissex, árabes e kits. Select Perfumes, São José da Laje – AL.{% endblock %}
 {% block og_title %}Catálogo{% if active_category %} – {{ active_category.name }}{% endif %} | Select Perfumes{% endblock %}
+
+{% block extra_js %}
+  {% if STATIC_SITE %}
+    {{ price_ranges_json|json_script:"price-ranges" }}
+    <script src="{% static 'js/static-catalog.js' %}" defer></script>
+  {% endif %}
+{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero--compact">
@@ -75,8 +82,15 @@
     <div class="filters-backdrop" data-filters-close></div>
 
     <div class="catalog__results">
+      {% if STATIC_SITE %}
+        <div class="empty empty--big" data-static-empty hidden>
+          <p class="empty__title">Nenhum perfume encontrado</p>
+          <p>Tente outro filtro ou fale com a gente — podemos encomendar para você.</p>
+          <a class="btn btn--outline" href="{{ whatsapp_general_url }}" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
+        </div>
+      {% endif %}
       {% if perfumes %}
-        <div class="grid grid--products">
+        <div class="grid grid--products" data-catalog-grid>
           {% for p in perfumes %}{% include "partials/product_card.html" %}{% endfor %}
         </div>
 

@@ -1,6 +1,7 @@
 """Páginas públicas do catálogo."""
 from decimal import Decimal, InvalidOperation
 
+from django.conf import settings
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, render
@@ -35,7 +36,7 @@ def perfume_list(request):
         Perfume.objects.visible()
         .with_final_price()
         .select_related("brand")
-        .prefetch_related("images")
+        .prefetch_related("images", "categories")
     )
 
     q = request.GET.get("q", "").strip()
@@ -71,7 +72,9 @@ def perfume_list(request):
 
     qs = qs.order_by(ORDERING.get(order, ORDERING["recentes"])[1], "-in_stock").distinct()
 
-    page = Paginator(qs, 12).get_page(request.GET.get("pagina"))
+    # Na versão estática (Netlify) todos os perfumes vão numa página só e o navegador filtra
+    per_page = 1000 if getattr(settings, "STATIC_EXPORT", False) else 12
+    page = Paginator(qs, per_page).get_page(request.GET.get("pagina"))
 
     context = {
         "page_obj": page,
@@ -88,6 +91,10 @@ def perfume_list(request):
         "order": order,
         "has_filters": any([q, active_category, active_brand, price_code, min_price, max_price]),
         "total": page.paginator.count,
+        "price_ranges_json": [
+            {"code": code, "min": float(low) if low is not None else None, "max": float(high) if high is not None else None}
+            for code, _label, low, high in PRICE_RANGES
+        ],
     }
     return render(request, "catalog/list.html", context)
 
@@ -102,7 +109,7 @@ def perfume_detail(request, slug):
         .filter(Q(brand=perfume.brand) | Q(categories__in=perfume.categories.all()))
         .exclude(pk=perfume.pk)
         .select_related("brand")
-        .prefetch_related("images")
+        .prefetch_related("images", "categories")
         .distinct()
         .order_by("-in_stock", "-created_at")[:4]
     )

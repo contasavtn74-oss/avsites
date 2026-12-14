@@ -1,5 +1,5 @@
 {% load store_tags %}
-<article class="card reveal">
+<article class="card reveal" data-name="{{ p.name }} {{ p.brand.name }}" data-brand="{{ p.brand.slug }}" data-price="{{ p.current_price|stringformat:'.2f' }}" data-cats="{% for c in p.categories.all %}{{ c.slug }} {% endfor %}">
   <a class="card__link" href="{{ p.get_absolute_url }}">
     <div class="card__media frame">
       {% with img=p.main_image %}

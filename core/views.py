@@ -17,14 +17,14 @@ def _showcase(**filters):
         Perfume.objects.visible()
         .filter(**filters)
         .select_related("brand")
-        .prefetch_related("images")
+        .prefetch_related("images", "categories")
         .order_by("-in_stock", "-updated_at")[:8]
     )
 
 
 def promotions_sorted():
     """Promoções ativas: disponíveis primeiro, depois as que terminam antes e as de maior desconto."""
-    perfumes = list(Perfume.objects.visible().on_sale().select_related("brand").prefetch_related("images"))
+    perfumes = list(Perfume.objects.visible().on_sale().select_related("brand").prefetch_related("images", "categories"))
     far_future = date.max
     perfumes.sort(key=lambda p: (not p.in_stock, p.promo_until or far_future, -p.discount_percent, p.name))
     return perfumes

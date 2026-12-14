@@ -165,6 +165,32 @@ O `railway.json` já roda as migrações e inicia o gunicorn.
 
 ---
 
+## 4.1 Publicar a vitrine no Netlify (versão estática)
+
+O Netlify só hospeda sites estáticos (HTML, CSS e imagens) e **não roda Django**.
+Por isso o projeto gera uma **versão estática do site público**: durante o build,
+o próprio Django desenha cada página e o Netlify só entrega os arquivos.
+
+**Funciona:** início, catálogo (filtros, busca e ordenação no navegador), Promoções,
+páginas dos perfumes, Sobre, Contato, botão do WhatsApp, mapa, sitemap e Open Graph.
+
+**Não funciona:** o painel do dono, que precisa de servidor e banco. A versão do Netlify mostra os
+**perfumes de demonstração**, e as promoções com data só vencem quando o site é gerado de novo.
+Para a loja de verdade, com painel, use o Render ou o Railway (seções 3 e 4).
+
+Passo a passo:
+1. Entre em [app.netlify.com](https://app.netlify.com) → **Add new site → Import an existing project → GitHub**.
+2. Escolha o repositório e a branch `main`.
+3. O Netlify lê o `netlify.toml` sozinho (build `bash netlify-build.sh`, pasta `dist`). Clique em **Deploy**.
+4. Em 2 ou 3 minutos o site estará em `https://<nome>.netlify.app`. O nome pode ser trocado em
+   *Site configuration → Change site name*.
+
+A cada `git push` na `main`, o Netlify gera e publica o site de novo sozinho.
+
+Para gerar a versão estática no seu computador: `python manage.py export_static --out dist --url https://seusite.netlify.app`
+
+---
+
 ## 5. Guia do dono: como usar o painel
 
 ### Primeiro acesso
