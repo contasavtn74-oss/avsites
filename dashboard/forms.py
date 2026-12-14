@@ -1,4 +1,6 @@
 """Formulários do painel administrativo."""
+from decimal import ROUND_HALF_UP, Decimal
+
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 
@@ -58,9 +60,20 @@ class MultipleImageField(forms.FileField):
         return cleaned
 
 
+def promo_from_percent(price: Decimal, percent) -> Decimal:
+    """Calcula o preço promocional a partir de um desconto em %."""
+    value = price * (Decimal(100) - Decimal(percent)) / Decimal(100)
+    return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
 class PerfumeForm(StyledMixin, forms.ModelForm):
     new_images = MultipleImageField(label="Adicionar fotos",
                                     help_text="Você pode escolher várias fotos de uma vez.")
+    # Promoção: liga/desliga + desconto em % (o preço promocional é calculado)
+    on_sale = forms.BooleanField(label="Colocar em promoção", required=False,
+                                 help_text="Ligado: o site mostra o preço antigo riscado e o selo de desconto.")
+    discount_percent = forms.IntegerField(label="Desconto (%)", required=False, min_value=1, max_value=95,
+                                          widget=forms.NumberInput(attrs={"inputmode": "numeric", "placeholder": "Ex.: 10"}))
 
     class Meta:
         model = Perfume
@@ -85,11 +98,29 @@ class PerfumeForm(StyledMixin, forms.ModelForm):
         self.fields["notes_top"].widget.attrs["placeholder"] = "Ex.: Bergamota, Pimenta"
         self.fields["notes_heart"].widget.attrs["placeholder"] = "Ex.: Lavanda, Gerânio"
         self.fields["notes_base"].widget.attrs["placeholder"] = "Ex.: Âmbar, Baunilha"
+        self.fields["promo_price"].help_text = "Ou use o desconto em %: um calcula o outro."
+        self.fields["promo_price"].widget.attrs["placeholder"] = "Ex.: 249,90"
+        if self.instance.pk and self.instance.has_promo:
+            self.fields["on_sale"].initial = True
+            self.fields["discount_percent"].initial = self.instance.discount_percent
 
     def clean(self):
         data = super().clean()
         price, promo = data.get("price"), data.get("promo_price")
-        if price is not None and promo is not None and promo >= price:
+        percent = data.get("discount_percent")
+
+        if not data.get("on_sale"):
+            data["promo_price"] = None  # promoção desligada: volta ao preço normal
+            return data
+        if price is None:
+            return data
+        if promo is None and percent:
+            promo = data["promo_price"] = promo_from_percent(price, percent)
+        if promo is None:
+            self.add_error("promo_price", "Informe o preço promocional ou o desconto em %.")
+        elif promo <= 0:
+            self.add_error("promo_price", "O preço promocional deve ser maior que zero.")
+        elif promo >= price:
             self.add_error("promo_price", "O preço promocional deve ser menor que o preço normal.")
         return data
 

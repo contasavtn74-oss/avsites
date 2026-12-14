@@ -15,6 +15,7 @@ urlpatterns = [
     path("perfumes/<int:pk>/", views.product_form, name="product_edit"),
     path("perfumes/<int:pk>/remover/", views.product_delete, name="product_delete"),
     path("perfumes/<int:pk>/alternar/<str:field>/", views.product_toggle, name="product_toggle"),
+    path("perfumes/<int:pk>/promocao/", views.product_promo, name="product_promo"),
     path("fotos/<int:pk>/principal/", views.image_make_main, name="image_main"),
     path("configuracoes/", views.site_settings, name="settings"),
     path("<str:kind>/", views.crud_list, name="crud_list"),

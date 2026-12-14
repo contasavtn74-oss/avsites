@@ -16,7 +16,7 @@
   <a class="stat" href="{% url 'dashboard:products' %}?status=esgotados"><strong>{{ stats.sold_out }}</strong><span>Esgotados</span></a>
   <a class="stat" href="{% url 'dashboard:products' %}?status=lancamentos"><strong>{{ stats.launches }}</strong><span>Lançamentos</span></a>
   <a class="stat" href="{% url 'dashboard:products' %}?status=mais-vendidos"><strong>{{ stats.bestsellers }}</strong><span>Mais vendidos</span></a>
-  <a class="stat" href="{% url 'dashboard:crud_list' 'marcas' %}"><strong>{{ stats.brands }}</strong><span>Marcas</span></a>
+  <a class="stat stat--promo" href="{% url 'dashboard:products' %}?status=promocao"><strong>{{ stats.on_sale }}</strong><span>Em promoção</span></a>
 </div>
 
 <section class="panel">
@@ -31,6 +31,7 @@
   <h2>Atalhos rápidos</h2>
   <div class="quick">
     <a href="{% url 'dashboard:product_add' %}">Cadastrar perfume</a>
+    <a href="{% url 'dashboard:products' %}">Colocar perfume em promoção</a>
     <a href="{% url 'dashboard:crud_list' 'banners' %}">Trocar banner do início</a>
     <a href="{% url 'dashboard:crud_list' 'marcas' %}">Nova marca</a>
     <a href="{% url 'dashboard:settings' %}">Horário e foto da fachada</a>

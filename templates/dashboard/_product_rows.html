@@ -22,6 +22,11 @@
           {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
           <button type="submit" class="chip {% if p.is_bestseller %}chip--gold{% endif %}" data-on="★ Mais vendido" data-off="Mais vendido" aria-pressed="{{ p.is_bestseller|yesno:'true,false' }}">{% if p.is_bestseller %}★ {% endif %}Mais vendido</button>
         </form>
+        <a class="chip chip--promo{% if p.has_promo %} chip--gold{% endif %}" href="{% url 'dashboard:product_edit' p.pk %}#promocao"
+           data-promo-open data-action="{% url 'dashboard:product_promo' p.pk %}" data-name="{{ p.name }}"
+           data-price="{{ p.price|stringformat:'.2f' }}" data-promo="{% if p.has_promo %}{{ p.promo_price|stringformat:'.2f' }}{% endif %}">
+          {% if p.has_promo %}% Promoção −{{ p.discount_percent }}%{% else %}% Promoção{% endif %}
+        </a>
         {% if not p.is_active %}<span class="chip chip--off">Oculto</span>{% endif %}
       </div>
     </div>
@@ -33,6 +38,48 @@
   </li>
   {% endfor %}
 </ul>
+
+{# Janela rápida de promoção (aberta pelo botão "% Promoção") #}
+<dialog class="sheet" data-promo-dialog aria-labelledby="promo-title">
+  <form method="post" class="sheet__body" data-promo-form>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <p class="kicker">Promoção</p>
+    <h2 id="promo-title" data-promo-name>Perfume</h2>
+    <p class="sheet__price">Preço normal: <b data-promo-price>R$ 0,00</b></p>
+
+    <div class="sheet__quick" role="group" aria-label="Descontos rápidos">
+      <button type="button" data-pct="5">5%</button>
+      <button type="button" data-pct="10">10%</button>
+      <button type="button" data-pct="15">15%</button>
+      <button type="button" data-pct="20">20%</button>
+      <button type="button" data-pct="25">25%</button>
+      <button type="button" data-pct="30">30%</button>
+    </div>
+
+    <div class="grid2 sheet__fields">
+      <div class="field">
+        <label for="promo-pct">Desconto (%)</label>
+        <input id="promo-pct" class="input" type="number" name="discount_percent" min="1" max="95" inputmode="numeric" placeholder="Ex.: 10" data-promo-pct>
+      </div>
+      <div class="field">
+        <label for="promo-val">Preço promocional (R$)</label>
+        <input id="promo-val" class="input" type="number" name="promo_price" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex.: 249.90" data-promo-val>
+      </div>
+    </div>
+
+    <div class="sheet__preview" data-promo-preview hidden>
+      No site vai aparecer: <s data-prev-old></s> <b data-prev-new></b> <span class="chip chip--gold" data-prev-badge></span>
+    </div>
+    <small class="error" data-promo-error hidden></small>
+
+    <div class="form-actions">
+      <button type="submit" name="action" value="apply" class="btn btn--gold">Aplicar promoção</button>
+      <button type="submit" name="action" value="remove" class="btn btn--danger" data-promo-remove formnovalidate>Tirar da promoção</button>
+      <button type="button" class="btn btn--outline" data-promo-close>Cancelar</button>
+    </div>
+  </form>
+</dialog>
 {% else %}
   <p class="empty">Nenhum perfume encontrado.</p>
 {% endif %}

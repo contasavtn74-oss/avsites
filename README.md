@@ -60,7 +60,8 @@ A venda acontece pelo WhatsApp, que já abre com a mensagem pronta do produto es
 
 **Painel administrativo (só o dono)**
 - Login próprio em **URL secreta** configurável (o `/admin` do Django nem está instalado)
-- Cadastro de perfumes com **várias fotos**, escolha da foto principal e preço promocional
+- Cadastro de perfumes com **várias fotos** e escolha da foto principal
+- **Promoções em dois toques:** desconto rápido (5% a 30%) ou preço livre, com cálculo automático e prévia de como fica no site
 - **Um toque** para marcar Disponível/Esgotado, Lançamento ou Mais vendido, sem recarregar a página
 - Gestão de categorias, marcas, banners da página inicial e dados da loja
 - Interface pensada para o celular

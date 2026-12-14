@@ -233,3 +233,29 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .login__form .btn { margin-top: .5rem; }
 .login__back { display: inline-block; margin-top: 1.4rem; font-size: .78rem; color: var(--muted); }
 .login .toast { margin-bottom: 1rem; animation: none; }
+
+/* Promoção */
+.chip--promo { display: inline-flex; align-items: center; text-decoration: none; }
+.stat--promo strong { background: var(--gold-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.promo-box { border-color: var(--line); background: linear-gradient(150deg, rgba(201, 162, 74, .08), var(--surface) 55%); }
+.promo-box .switch { margin-bottom: 1rem; }
+.promo-box__fields[hidden] { display: none; }
+.sheet__quick { display: flex; flex-wrap: wrap; gap: .45rem; margin: .2rem 0 1rem; }
+.sheet__quick button { min-height: 40px; min-width: 56px; padding: .4rem .9rem; border-radius: 999px; border: 1px solid var(--gold); background: transparent; color: var(--gold-light); font-weight: 600; font-size: .85rem; }
+.sheet__quick button:hover, .sheet__quick button:focus-visible { background: rgba(201, 162, 74, .15); outline: none; }
+.sheet__preview { margin: .6rem 0 .2rem; padding: .8rem 1rem; border-radius: 8px; border: 1px dashed var(--line); font-size: .85rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.sheet__preview[hidden] { display: none; }
+.sheet__preview s { color: var(--muted); }
+.sheet__preview b { color: var(--gold-light); font-size: 1.05rem; }
+.sheet__preview .chip { min-height: 0; padding: .2rem .6rem; }
+.sheet { width: min(520px, 100%); max-width: 100%; margin: auto auto 0; padding: 0; border: 1px solid var(--line); border-radius: 16px 16px 0 0; background: #1A120B; color: var(--text); box-shadow: 0 -20px 60px rgba(0, 0, 0, .6); }
+.sheet[open] { animation: sheetUp .35s ease both; }
+.sheet::backdrop { background: rgba(0, 0, 0, .65); backdrop-filter: blur(2px); }
+.sheet__body { padding: 1.4rem 1.2rem calc(1.4rem + env(safe-area-inset-bottom)); }
+.sheet__body h2 { margin: 0 0 .2rem; }
+.sheet__price { margin: 0 0 1rem; color: var(--muted); font-size: .9rem; }
+.sheet__price b { color: var(--ivory); }
+.sheet__fields { margin-bottom: .2rem; }
+.sheet .form-actions [hidden] { display: none; }
+@keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } }
+@media (min-width: 700px) { .sheet { margin: auto; border-radius: 16px; } }

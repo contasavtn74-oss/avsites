@@ -17,12 +17,13 @@
     <option value="esgotados" {% if status == 'esgotados' %}selected{% endif %}>Esgotados</option>
     <option value="lancamentos" {% if status == 'lancamentos' %}selected{% endif %}>Lançamentos</option>
     <option value="mais-vendidos" {% if status == 'mais-vendidos' %}selected{% endif %}>Mais vendidos</option>
+    <option value="promocao" {% if status == 'promocao' %}selected{% endif %}>Em promoção</option>
     <option value="ocultos" {% if status == 'ocultos' %}selected{% endif %}>Ocultos do site</option>
   </select>
   <button class="btn btn--outline" type="submit">Buscar</button>
 </form>
 
-<p class="hint">Toque nas etiquetas para ligar/desligar: <b>Disponível/Esgotado</b>, <b>Lançamento</b> e <b>Mais vendido</b>. A mudança aparece no site na hora.</p>
+<p class="hint">Toque nas etiquetas para ligar/desligar: <b>Disponível/Esgotado</b>, <b>Lançamento</b> e <b>Mais vendido</b>. Em <b>% Promoção</b> você define o desconto. A mudança aparece no site na hora.</p>
 
 <section class="panel panel--flush">
   {% include "dashboard/_product_rows.html" %}

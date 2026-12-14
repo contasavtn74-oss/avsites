@@ -4,6 +4,8 @@ Painel administrativo da Select Perfumes.
 Somente usuários da equipe (is_staff) acessam. A URL é secreta e definida
 na variável ADMIN_URL. Todas as ações que alteram dados usam POST + CSRF.
 """
+from decimal import Decimal, InvalidOperation
+
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
@@ -21,7 +23,8 @@ from catalog.models import Brand, Category, Perfume, PerfumeImage
 from core.models import Banner, SiteConfig
 
 from .decorators import client_ip, owner_required
-from .forms import BannerForm, BrandForm, CategoryForm, LoginForm, PerfumeForm, SiteConfigForm
+from .forms import (BannerForm, BrandForm, CategoryForm, LoginForm, PerfumeForm, SiteConfigForm,
+                    promo_from_percent)
 from .models import LoginAttempt
 
 
@@ -91,6 +94,7 @@ def index(request):
         "sold_out": perfumes.filter(in_stock=False).count(),
         "launches": perfumes.filter(is_new=True).count(),
         "bestsellers": perfumes.filter(is_bestseller=True).count(),
+        "on_sale": perfumes.filter(promo_price__isnull=False).count(),
         "brands": Brand.objects.count(),
     }
     recent = perfumes.select_related("brand").prefetch_related("images").order_by("-updated_at")[:6]
@@ -113,6 +117,7 @@ def product_list(request):
         "lancamentos": {"is_new": True},
         "mais-vendidos": {"is_bestseller": True},
         "ocultos": {"is_active": False},
+        "promocao": {"promo_price__isnull": False},
     }
     if status in filters:
         qs = qs.filter(**filters[status])
@@ -144,6 +149,45 @@ def product_toggle(request, pk, field):
         return JsonResponse({"ok": True, "value": new_value, "message": f"{perfume.name}: {label}"})
     messages.success(request, f"{perfume.name}: {label}.")
     return redirect(request.POST.get("next") or "dashboard:products")
+
+
+def _parse_decimal(value):
+    try:
+        return Decimal(str(value).replace("R$", "").replace(" ", "").replace(".", "").replace(",", ".")) \
+            if "," in str(value) else Decimal(str(value).strip())
+    except (InvalidOperation, ValueError):
+        return None
+
+
+@owner_required
+@require_POST
+def product_promo(request, pk):
+    """Coloca ou tira um perfume da promoção direto da lista (sem abrir a edição)."""
+    perfume = get_object_or_404(Perfume, pk=pk)
+    next_url = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(next_url, {request.get_host()}, request.is_secure()):
+        next_url = reverse("dashboard:products")
+
+    if request.POST.get("action") == "remove":
+        perfume.promo_price = None
+        perfume.save(update_fields=["promo_price", "updated_at"])
+        messages.success(request, f"“{perfume.name}” saiu da promoção. Preço normal: R$ {perfume.price}.".replace(".", ","))
+        return redirect(next_url)
+
+    promo = _parse_decimal(request.POST.get("promo_price", "")) if request.POST.get("promo_price") else None
+    percent = request.POST.get("discount_percent", "").strip()
+    if promo is None and percent.isdigit() and 1 <= int(percent) <= 95:
+        promo = promo_from_percent(perfume.price, int(percent))
+
+    if promo is None:
+        messages.error(request, "Informe o desconto em % ou o preço promocional.")
+    elif not (0 < promo < perfume.price):
+        messages.error(request, "O preço promocional precisa ser maior que zero e menor que o preço normal.")
+    else:
+        perfume.promo_price = promo.quantize(Decimal("0.01"))
+        perfume.save(update_fields=["promo_price", "updated_at"])
+        messages.success(request, f"“{perfume.name}” em promoção: {perfume.discount_percent}% OFF.")
+    return redirect(next_url)
 
 
 def _save_new_images(perfume, files):

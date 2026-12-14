@@ -82,4 +82,92 @@
     ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, () => drop.classList.add("is-over")));
     ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove("is-over")));
   }
+
+  /* ---------------- Promoção ----------------
+     Desconto (%) e preço promocional se calculam um ao outro,
+     com prévia de como o preço vai aparecer no site. */
+  const brl = (n) => "R$ " + Number(n).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const num = (v) => parseFloat(String(v).replace(",", "."));
+
+  function wirePromo(root, getPrice, onChange) {
+    const pct = $("[data-promo-pct], input[name=discount_percent]", root);
+    const val = $("[data-promo-val], input[name=promo_price]", root);
+    const preview = $("[data-promo-preview]", root);
+    const update = () => {
+      const price = getPrice(), v = num(val.value);
+      const ok = price > 0 && v > 0 && v < price;
+      if (preview) {
+        preview.hidden = !ok;
+        if (ok) {
+          $("[data-prev-old]", preview).textContent = brl(price);
+          $("[data-prev-new]", preview).textContent = brl(v);
+          $("[data-prev-badge]", preview).textContent = "−" + Math.round(100 - (v / price) * 100) + "%";
+        }
+      }
+      onChange && onChange();
+    };
+    const fromPct = () => {
+      const price = getPrice(), p = num(pct.value);
+      if (price > 0 && p > 0 && p < 100) val.value = (Math.round(price * (100 - p)) / 100).toFixed(2);
+      update();
+    };
+    const fromVal = () => {
+      const price = getPrice(), v = num(val.value);
+      pct.value = price > 0 && v > 0 && v < price ? Math.round(100 - (v / price) * 100) : "";
+      update();
+    };
+    pct.addEventListener("input", fromPct);
+    val.addEventListener("input", fromVal);
+    $$("[data-pct]", root).forEach((b) => b.addEventListener("click", () => { pct.value = b.dataset.pct; fromPct(); }));
+    return { pct, val, update, fromVal };
+  }
+
+  /* Janela rápida na lista de perfumes */
+  const dialog = $("[data-promo-dialog]");
+  if (dialog && typeof dialog.showModal === "function") {
+    const form = $("[data-promo-form]", dialog);
+    const err = $("[data-promo-error]", dialog);
+    let price = 0;
+    const promo = wirePromo(dialog, () => price, () => { err.hidden = true; });
+    $$("[data-promo-open]").forEach((btn) => btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      price = num(btn.dataset.price);
+      form.action = btn.dataset.action;
+      $("[data-promo-name]", dialog).textContent = btn.dataset.name;
+      $("[data-promo-price]", dialog).textContent = brl(price);
+      promo.val.value = btn.dataset.promo || "";
+      promo.pct.value = "";
+      promo.fromVal();
+      $("[data-promo-remove]", dialog).hidden = !btn.dataset.promo;
+      err.hidden = true;
+      dialog.showModal();
+    }));
+    $("[data-promo-close]", dialog).addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    form.addEventListener("submit", (e) => {
+      if (e.submitter && e.submitter.value === "remove") return;
+      const v = num(promo.val.value);
+      if (!(v > 0 && v < price)) {
+        e.preventDefault();
+        err.textContent = "Escolha um desconto ou digite um preço menor que " + brl(price) + ".";
+        err.hidden = false;
+      }
+    });
+  }
+
+  /* Seção "Promoção" no cadastro/edição do perfume */
+  const box = $("[data-promo-box]");
+  if (box) {
+    const priceInput = $(box.dataset.priceInput);
+    const toggle = $("input[name=on_sale]", box);
+    const fields = $("[data-promo-fields]", box);
+    const promo = wirePromo(box, () => num(priceInput.value));
+    const sync = () => { fields.hidden = !toggle.checked; };
+    toggle.addEventListener("change", () => { sync(); if (toggle.checked) promo.pct.focus(); });
+    [promo.pct, promo.val].forEach((i) => i.addEventListener("input", () => { if (i.value) { toggle.checked = true; sync(); } }));
+    $$("[data-pct]", box).forEach((b) => b.addEventListener("click", () => { toggle.checked = true; sync(); }));
+    priceInput.addEventListener("input", () => (promo.pct.value ? promo.pct.dispatchEvent(new Event("input")) : promo.fromVal()));
+    sync();
+    promo.fromVal();
+  }
 })();

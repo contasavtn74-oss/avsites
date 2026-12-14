@@ -68,3 +68,74 @@ class PanelTests(TestCase):
         r = self.client.post(url, {"username": "dono", "password": "Senha!Forte123"})
         self.assertContains(r, "Muitas tentativas")
         self.assertNotIn("_auth_user_id", self.client.session)
+
+
+class PromoTests(TestCase):
+    """Promoção pelo painel: janela rápida e formulário."""
+
+    def setUp(self):
+        User = get_user_model()
+        User.objects.create_superuser("dono", "d@x.com", "Senha!Forte123")
+        self.client.login(username="dono", password="Senha!Forte123")
+        self.brand = Brand.objects.create(name="Lattafa")
+        self.cat = Category.objects.create(name="Masculino")
+        self.p = Perfume.objects.create(name="Asad", brand=self.brand, price=Decimal("300.00"))
+        self.url = reverse("dashboard:product_promo", args=[self.p.pk])
+
+    def test_quick_promo_by_percent(self):
+        self.client.post(self.url, {"action": "apply", "discount_percent": "10"})
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.promo_price, Decimal("270.00"))
+        self.assertEqual(self.p.discount_percent, 10)
+        page = self.client.get(self.p.get_absolute_url()).content.decode()
+        self.assertIn("R$ 270,00", page)
+        self.assertIn("−10%", page)
+
+    def test_quick_promo_by_price_with_comma(self):
+        self.client.post(self.url, {"action": "apply", "promo_price": "249,90"})
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.promo_price, Decimal("249.90"))
+
+    def test_quick_promo_rejects_higher_price(self):
+        self.client.post(self.url, {"action": "apply", "promo_price": "350"})
+        self.p.refresh_from_db()
+        self.assertIsNone(self.p.promo_price)
+
+    def test_quick_promo_remove(self):
+        self.p.promo_price = Decimal("250")
+        self.p.save()
+        self.client.post(self.url, {"action": "remove"})
+        self.p.refresh_from_db()
+        self.assertIsNone(self.p.promo_price)
+
+    def test_promo_filter_and_stat(self):
+        self.p.promo_price = Decimal("250")
+        self.p.save()
+        Perfume.objects.create(name="Outro", brand=self.brand, price=Decimal("100"))
+        r = self.client.get(reverse("dashboard:products") + "?status=promocao")
+        self.assertContains(r, "Asad")
+        self.assertNotContains(r, "row__name\">Outro")
+        self.assertEqual(self.client.get(reverse("dashboard:index")).context["stats"]["on_sale"], 1)
+
+    def _form(self, **extra):
+        data = {"name": "Asad", "brand": self.brand.pk, "categories": [self.cat.pk], "volume_ml": "100",
+                "price": "300", "promo_price": "", "description": "", "notes_top": "", "notes_heart": "",
+                "notes_base": "", "in_stock": "on", "is_active": "on"}
+        data.update(extra)
+        return self.client.post(reverse("dashboard:product_edit", args=[self.p.pk]), data)
+
+    def test_form_switch_with_percent(self):
+        self._form(on_sale="on", discount_percent="20")
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.promo_price, Decimal("240.00"))
+
+    def test_form_switch_off_clears_promo(self):
+        self.p.promo_price = Decimal("250")
+        self.p.save()
+        self._form(promo_price="250")  # interruptor desligado
+        self.p.refresh_from_db()
+        self.assertIsNone(self.p.promo_price)
+
+    def test_form_switch_on_without_value_errors(self):
+        r = self._form(on_sale="on")
+        self.assertContains(r, "Informe o preço promocional ou o desconto")
