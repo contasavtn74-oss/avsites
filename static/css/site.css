@@ -375,7 +375,7 @@ em { font-style: italic; }
   border: 1px solid var(--line-soft);
   transition: border-color .6s var(--ease);
 }
-.card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease), filter 1s; }
+
 .card__media::after { /* brilho dourado no hover */
   content: "";
   position: absolute;
@@ -386,7 +386,7 @@ em { font-style: italic; }
   pointer-events: none;
 }
 .card:hover .card__media { border-color: var(--line); }
-.card:hover .card__media img { transform: scale(1.06); }
+.card:hover .frame__img { transform: scale(1.035); }
 .card:hover .card__media::after { transform: translateX(100%); }
 .card__placeholder { width: 100%; height: 100%; display: grid; place-items: center; }
 .card__placeholder span { font-family: var(--display); font-size: 3rem; color: var(--gold); opacity: .4; letter-spacing: -.1em; }
@@ -431,7 +431,7 @@ em { font-style: italic; }
 }
 .badge--gold { color: var(--black); background: var(--gold-gradient); border-color: transparent; }
 .badge--soldout { color: var(--ivory); background: rgba(14, 14, 14, .85); border-color: rgba(243, 235, 221, .3); }
-.badge--big { position: absolute; top: 1rem; left: 1rem; font-size: .65rem; padding: .5rem 1rem; }
+.badge--big { position: absolute; z-index: 2; top: 1rem; left: 1rem; font-size: .65rem; padding: .5rem 1rem; }
 
 /* ---------- Editorial, valores, chamada ---------- */
 .editorial {
@@ -523,18 +523,66 @@ em { font-style: italic; }
 .pagination a { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); color: var(--gold-light); font-size: 1.2rem; transition: background .3s, color .3s; }
 .pagination a:hover { background: var(--gold); color: var(--black); }
 
+/* ---------- Moldura das fotos ----------
+   A foto do cliente aparece INTEIRA (sem cortes) e com o fundo original.
+   Em volta: passe-partout chocolate, filete dourado e uma versão desfocada
+   da própria foto preenchendo as sobras, para qualquer formato ficar bonito. */
+.frame {
+  padding: 12px;
+  background: linear-gradient(160deg, #2a1b0f 0%, #160f09 55%, #20150b 100%);
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, .9), inset 0 0 0 1px rgba(0, 0, 0, .4);
+}
+.frame::before { /* filete dourado interno, como uma moldura de quadro */
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: 1;
+  border: 1px solid rgba(227, 193, 111, .45);
+  pointer-events: none;
+  transition: border-color .6s var(--ease);
+}
+.card:hover .frame::before { border-color: rgba(227, 193, 111, .85); }
+.frame--large { padding: 18px; }
+.frame--large::before { inset: 9px; }
+.frame__window {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0c0806;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .6), inset 0 0 24px rgba(0, 0, 0, .55);
+}
+.frame__backdrop {
+  position: absolute;
+  inset: -12%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(24px) brightness(.42) saturate(.85);
+  transform: scale(1.1);
+}
+.frame__img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* nunca corta a foto */
+  transition: transform 1.4s var(--ease);
+}
+@media (min-width: 700px) { .frame { padding: 14px; } .frame::before { inset: 7px; } .frame--large { padding: 22px; } .frame--large::before { inset: 11px; } }
+
 /* ---------- Página do produto ---------- */
 .product { padding-top: 1.5rem; padding-bottom: 6rem; }
 .breadcrumb { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 .breadcrumb a:hover { color: var(--gold-light); }
 .product__layout { display: grid; gap: 2.5rem; }
 @media (min-width: 900px) { .product__layout { grid-template-columns: 1.1fr 1fr; gap: 5rem; align-items: start; } .product__info { position: sticky; top: calc(var(--header-h) + 2rem); } }
-.gallery__main { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: radial-gradient(80% 70% at 50% 40%, #2a1c11 0%, #150f0a 100%); border: 1px solid var(--line-soft); }
-.gallery__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s var(--ease); }
+.gallery__main { position: relative; aspect-ratio: 4 / 5; }
+.gallery__img { position: absolute; inset: 0; opacity: 0; transition: opacity .8s var(--ease); }
 .gallery__img.is-active { opacity: 1; }
 .gallery__thumbs { display: flex; gap: .6rem; margin-top: .8rem; overflow-x: auto; }
 .gallery__thumb { flex: 0 0 72px; aspect-ratio: 4 / 5; border: 1px solid var(--line-soft); opacity: .55; transition: opacity .3s, border-color .3s; }
-.gallery__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.gallery__thumb { background: #0c0806; padding: 3px; }
+.gallery__thumb img { width: 100%; height: 100%; object-fit: contain; }
 .gallery__thumb.is-active, .gallery__thumb:hover { opacity: 1; border-color: var(--gold); }
 .product__name { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(2.4rem, 7vw, 3.8rem); line-height: 1.02; color: var(--ivory); }
 .product__meta { margin: .8rem 0 0; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }

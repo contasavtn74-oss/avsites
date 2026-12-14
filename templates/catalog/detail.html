@@ -37,11 +37,16 @@
   <div class="product__layout">
     {# Galeria de fotos #}
     <div class="gallery" data-gallery>
-      <div class="gallery__main">
+      <div class="gallery__main frame frame--large">
         {% if images %}
-          {% for img in images %}
-            <img src="{{ img.image.url }}" alt="{{ perfume.name }} – foto {{ forloop.counter }}" class="gallery__img{% if forloop.first %} is-active{% endif %}" data-gallery-img {% if not forloop.first %}loading="lazy"{% endif %}>
-          {% endfor %}
+          <div class="frame__window">
+            {% for img in images %}
+              <div class="gallery__img{% if forloop.first %} is-active{% endif %}" data-gallery-img>
+                <span class="frame__backdrop" style="background-image: url('{{ img.thumb_url }}')" aria-hidden="true"></span>
+                <img class="frame__img" src="{{ img.image.url }}" alt="{{ perfume.name }} – foto {{ forloop.counter }}" {% if not forloop.first %}loading="lazy"{% endif %}>
+              </div>
+            {% endfor %}
+          </div>
         {% else %}
           <div class="card__placeholder card__placeholder--big"><span>SP</span></div>
         {% endif %}

@@ -1,10 +1,14 @@
 {% load store_tags %}
 <article class="card reveal">
   <a class="card__link" href="{{ p.get_absolute_url }}">
-    <div class="card__media">
+    <div class="card__media frame">
       {% with img=p.main_image %}
         {% if img %}
-          <img src="{{ img.thumb_url }}" alt="{{ p.name }} – {{ p.brand.name }}" loading="lazy" decoding="async" width="640" height="800">
+          {# A foto aparece inteira, com o fundo original, dentro de uma moldura #}
+          <div class="frame__window">
+            <span class="frame__backdrop" style="background-image: url('{{ img.thumb_url }}')" aria-hidden="true"></span>
+            <img class="frame__img" src="{{ img.thumb_url }}" alt="{{ p.name }} – {{ p.brand.name }}" loading="lazy" decoding="async">
+          </div>
         {% else %}
           <div class="card__placeholder"><span>SP</span></div>
         {% endif %}

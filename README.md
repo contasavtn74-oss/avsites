@@ -193,6 +193,11 @@ O `railway.json` já roda as migrações e inicia o gunicorn.
 
 As fotos são reduzidas e comprimidas automaticamente, então pode enviar direto do celular.
 
+**Fotos sem cortes:** a foto aparece **inteira e com o fundo do jeito que foi tirada**, dentro de
+uma moldura (passe-partout chocolate com filete dourado). Foto horizontal, vertical ou quadrada:
+as sobras são preenchidas com uma versão desfocada e escurecida da própria foto.
+Não precisa recortar nem tirar o fundo.
+
 ### Trocar a logo
 A logo atual em `static/img/logo.png` foi recortada da foto de perfil do Instagram.
 Para usar o arquivo original em alta qualidade, substitua `static/img/logo.png`
