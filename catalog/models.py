@@ -141,6 +141,11 @@ class Perfume(models.Model):
         return self.promo_until is None or self.promo_until >= timezone.localdate()
 
     @property
+    def savings(self):
+        """Quanto o cliente economiza na promoção (R$)."""
+        return self.price - self.promo_price if self.has_promo else 0
+
+    @property
     def promo_expired(self) -> bool:
         """Tinha promoção, mas a data de término já passou."""
         return bool(self.promo_price and self.promo_until and self.promo_until < timezone.localdate())

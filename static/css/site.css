@@ -194,6 +194,7 @@ em { font-style: italic; }
 }
 .page-home .header:not(.is-scrolled) { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .page-home .header { position: fixed; left: 0; right: 0; top: auto; }
+.page-home .header.is-scrolled { top: 0; } /* ao rolar, gruda no topo (sem fresta acima) */
 .header__inner { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-height: var(--header-h); }
 .header__logo { justify-self: center; padding: .5rem 0; }
 .header__burger { width: 44px; height: 44px; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
@@ -221,7 +222,7 @@ em { font-style: italic; }
   :root { --header-h: 92px; }
   .header__burger { display: none; }
   .header__inner { grid-template-columns: 1fr auto 1fr; }
-  .nav { display: flex; gap: 2.6rem; }
+  .nav { display: flex; gap: 2.2rem; }
   .nav--left { grid-column: 1; grid-row: 1; }
   .header__logo { grid-column: 2; grid-row: 1; }
   .nav--right { grid-column: 3; grid-row: 1; justify-self: end; margin-right: 3.5rem; }
@@ -461,6 +462,22 @@ em { font-style: italic; }
 .cta-band { padding: 6rem 1.25rem; text-align: center; }
 .cta-band p { color: var(--muted); margin: 1rem 0 2.2rem; }
 .cta-band__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+
+/* ---------- Promoções ---------- */
+.nav a.nav__promo { color: var(--gold-light); }
+.menu__nav .menu__promo { color: var(--gold-light); }
+.menu__promo small { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; margin-left: .5rem; padding: 0 .4rem; border-radius: 999px; background: var(--gold-gradient); color: var(--black); font-family: var(--sans); font-size: .7rem; font-weight: 600; vertical-align: middle; }
+.tabs a.tabs__promo { color: var(--gold-light); }
+.promo-hero { background: radial-gradient(70% 120% at 50% 0%, rgba(201, 162, 74, .22) 0%, rgba(58, 36, 18, .7) 35%, transparent 75%); }
+.promo-hero__lead { margin: 1.2rem auto 0; max-width: 560px; font-family: var(--serif); font-size: clamp(1.2rem, 3.6vw, 1.6rem); line-height: 1.4; color: var(--ivory); }
+.promo-hero__lead em { color: var(--gold-light); }
+.promo-hero__lead span { display: block; margin-top: .3rem; font-family: var(--sans); font-size: .78rem; color: var(--muted); }
+.promos { padding-top: 3.5rem; padding-bottom: 4rem; }
+.promo-note { max-width: 640px; margin: 4.5rem auto 0; text-align: center; }
+.promo-note .ornament--left { margin: 0 auto 1.4rem; }
+.promo-note p { margin: 0; font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--muted); }
+.card__savings { margin: .3rem 0 0; font-size: .72rem; font-weight: 500; letter-spacing: .04em; color: var(--gold-light); }
+.home-promos .section__title { background: var(--gold-gradient); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 8s linear infinite; }
 
 /* ---------- Topo das páginas internas ---------- */
 .page-hero {

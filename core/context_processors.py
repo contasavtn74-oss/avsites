@@ -4,16 +4,21 @@ from urllib.parse import quote
 from django.conf import settings
 from django.db.utils import DatabaseError
 
+from catalog.models import Perfume
+
 from .models import SiteConfig
 
 
 def store(request):
     try:
         config = SiteConfig.load()
+        promo_count = Perfume.objects.visible().on_sale().count()
     except DatabaseError:  # banco ainda sem migrações
-        config = SiteConfig()
+        config, promo_count = SiteConfig(), 0
     return {
         "store": config,
+        # O link "Promoções" só aparece no menu quando existe alguma promoção ativa
+        "promo_count": promo_count,
         "SITE_URL": settings.SITE_URL,
         "whatsapp_general_url": (
             f"{config.whatsapp_url}?text="

@@ -1,4 +1,7 @@
-"""Páginas institucionais: Início, Sobre e Contato."""
+"""Páginas institucionais: Início, Promoções, Sobre e Contato."""
+from datetime import date
+
+from django.core.paginator import Paginator
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
@@ -19,6 +22,14 @@ def _showcase(**filters):
     )
 
 
+def promotions_sorted():
+    """Promoções ativas: disponíveis primeiro, depois as que terminam antes e as de maior desconto."""
+    perfumes = list(Perfume.objects.visible().on_sale().select_related("brand").prefetch_related("images"))
+    far_future = date.max
+    perfumes.sort(key=lambda p: (not p.in_stock, p.promo_until or far_future, -p.discount_percent, p.name))
+    return perfumes
+
+
 def home(request):
     return render(
         request,
@@ -27,9 +38,24 @@ def home(request):
             "banners": Banner.objects.filter(is_active=True),
             "launches": _showcase(is_new=True),
             "bestsellers": _showcase(is_bestseller=True),
+            "promotions": promotions_sorted()[:4],
             "categories": Category.objects.all(),
         },
     )
+
+
+def promotions(request):
+    """Página Promoções: todos os perfumes com promoção ativa."""
+    perfumes = promotions_sorted()
+    page = Paginator(perfumes, 12).get_page(request.GET.get("pagina"))
+    best = max((p.discount_percent for p in perfumes), default=0)
+    return render(request, "core/promotions.html", {
+        "page_obj": page,
+        "perfumes": page.object_list,
+        "total": len(perfumes),
+        "best_discount": best,
+        "show_savings": True,
+    })
 
 
 def about(request):

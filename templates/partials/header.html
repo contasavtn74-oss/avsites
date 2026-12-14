@@ -1,4 +1,4 @@
-{% url 'core:home' as home_url %}{% url 'catalog:list' as catalog_url %}{% url 'core:about' as about_url %}{% url 'core:contact' as contact_url %}
+{% url 'core:home' as home_url %}{% url 'catalog:list' as catalog_url %}{% url 'core:about' as about_url %}{% url 'core:contact' as contact_url %}{% url 'core:promotions' as promos_url %}
 <header class="header" data-header>
   <div class="header__inner container">
     <button class="header__burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu" data-menu-open>
@@ -8,6 +8,7 @@
     <nav class="nav nav--left" aria-label="Principal">
       <a href="{{ home_url }}" class="{% if request.path == home_url %}is-active{% endif %}">Início</a>
       <a href="{{ catalog_url }}" class="{% if catalog_url in request.path %}is-active{% endif %}">Catálogo</a>
+      {% if promo_count %}<a href="{{ promos_url }}" class="nav__promo{% if request.path == promos_url %} is-active{% endif %}">Promoções</a>{% endif %}
     </nav>
 
     <a class="header__logo" href="{{ home_url }}" aria-label="Select Perfumes – página inicial">
@@ -31,6 +32,7 @@
   <nav class="menu__nav" aria-label="Menu">
     <a href="{{ home_url }}">Início</a>
     <a href="{{ catalog_url }}">Catálogo</a>
+    {% if promo_count %}<a href="{{ promos_url }}" class="menu__promo">Promoções <small>{{ promo_count }}</small></a>{% endif %}
     <a href="{{ catalog_url }}?categoria=masculino">Masculino</a>
     <a href="{{ catalog_url }}?categoria=feminino">Feminino</a>
     <a href="{{ catalog_url }}?categoria=arabes">Árabes</a>

@@ -53,6 +53,7 @@ A venda acontece pelo WhatsApp, que já abre com a mensagem pronta do produto es
 **Site público**
 - Página inicial com banners rotativos, seções **Lançamentos** e **Mais vendidos** e botão flutuante do WhatsApp
 - Catálogo com busca, filtros por categoria, marca e faixa de preço, ordenação e paginação
+- Seção **Promoções** (página própria e vitrine na página inicial) com desconto, economia em R$ e prazo da oferta. O link aparece no menu só quando há promoção ativa
 - Página do produto com galeria, pirâmide olfativa (topo, coração e fundo), selo **Esgotado** e preço promocional com desconto
 - Botão **Comprar pelo WhatsApp** com mensagem pronta: *"Olá! Tenho interesse no perfume [NOME] – [VOLUME]ml. Ainda está disponível?"*
 - Páginas **Sobre** e **Contato** (mapa, horário e redes sociais)

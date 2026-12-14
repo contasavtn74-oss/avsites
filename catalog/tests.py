@@ -212,3 +212,42 @@ class PromoUntilTests(TestCase):
         self.client.post(url, {**base, "promo_until": until.isoformat()})
         self.p.refresh_from_db()
         self.assertEqual((self.p.promo_price, self.p.promo_until), (Decimal("240.00"), until))
+
+
+class PromotionsPageTests(TestCase):
+    """Seção Promoções do site."""
+
+    def setUp(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        today = timezone.localdate()
+        brand = Brand.objects.create(name="Lattafa")
+        self.later = Perfume.objects.create(name="Yara", brand=brand, price=Decimal("200"), promo_price=Decimal("180"))
+        self.soon = Perfume.objects.create(name="Khamrah", brand=brand, price=Decimal("300"), promo_price=Decimal("240"),
+                                           promo_until=today + timedelta(days=2))
+        Perfume.objects.create(name="Vencido", brand=brand, price=Decimal("300"), promo_price=Decimal("200"),
+                               promo_until=today - timedelta(days=1))
+        Perfume.objects.create(name="Normal", brand=brand, price=Decimal("150"))
+        Perfume.objects.create(name="Oculto", brand=brand, price=Decimal("300"), promo_price=Decimal("100"),
+                               is_active=False)
+
+    def test_page_lists_only_active_promos_ending_soonest_first(self):
+        r = self.client.get(reverse("core:promotions"))
+        self.assertEqual([p.name for p in r.context["perfumes"]], ["Khamrah", "Yara"])
+        self.assertContains(r, "Economize R$ 60,00")
+        self.assertContains(r, "Até <em>20% de desconto</em>", html=False)
+        for name in ("Vencido", "Normal", "Oculto"):
+            self.assertNotContains(r, name)
+
+    def test_menu_and_home_show_promotions(self):
+        home = self.client.get("/")
+        self.assertContains(home, 'href="/promocoes/"')
+        self.assertContains(home, 'id="promocoes"')
+        self.assertIn("/promocoes/", self.client.get("/sitemap.xml").content.decode())
+
+    def test_no_promos_hides_links_and_shows_empty_page(self):
+        Perfume.objects.update(promo_price=None)
+        home = self.client.get("/")
+        self.assertNotContains(home, 'href="/promocoes/"')
+        self.assertNotContains(home, 'id="promocoes"')
+        self.assertContains(self.client.get("/promocoes/"), "Nenhuma promoção no momento")

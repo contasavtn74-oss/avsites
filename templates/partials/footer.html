@@ -9,6 +9,7 @@
       <h3 class="footer__title">Navegue</h3>
       <ul class="footer__list">
         <li><a href="{% url 'catalog:list' %}">Catálogo</a></li>
+        {% if promo_count %}<li><a href="{% url 'core:promotions' %}">Promoções</a></li>{% endif %}
         <li><a href="{% url 'catalog:list' %}?categoria=masculino">Masculino</a></li>
         <li><a href="{% url 'catalog:list' %}?categoria=feminino">Feminino</a></li>
         <li><a href="{% url 'catalog:list' %}?categoria=kits-e-presentes">Kits e presentes</a></li>

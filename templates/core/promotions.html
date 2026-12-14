@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load store_tags %}
+{% block title %}Promoções – perfumes importados em oferta | Select Perfumes{% endblock %}
+{% block description %}Perfumes importados originais em promoção na Select Perfumes, São José da Laje – AL.{% if best_discount %} Descontos de até {{ best_discount }}%.{% endif %} Compre pelo WhatsApp.{% endblock %}
+{% block og_title %}Promoções Select Perfumes{% if best_discount %} – até {{ best_discount }}% OFF{% endif %}{% endblock %}
+{% block og_description %}Perfumes importados originais em oferta por tempo limitado. Garanta o seu pelo WhatsApp.{% endblock %}
+{% block body_class %}page-promos{% endblock %}
+
+{% block content %}
+<section class="page-hero promo-hero">
+  <p class="eyebrow">Ofertas especiais</p>
+  <h1 class="page-hero__title">Promoções</h1>
+  {% if total %}
+    <p class="promo-hero__lead">
+      {% if best_discount %}Até <em>{{ best_discount }}% de desconto</em> em fragrâncias originais.{% endif %}
+      <span>Por tempo limitado, enquanto durarem os estoques.</span>
+    </p>
+    <p class="page-hero__count">{{ total }} perfume{{ total|pluralize }} em oferta</p>
+  {% endif %}
+</section>
+
+<div class="container promos">
+  {% if perfumes %}
+    <div class="grid grid--products">
+      {% for p in perfumes %}{% include "partials/product_card.html" %}{% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav class="pagination" aria-label="Paginação">
+        {% if page_obj.has_previous %}<a href="?pagina={{ page_obj.previous_page_number }}" aria-label="Página anterior">‹</a>{% endif %}
+        <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?pagina={{ page_obj.next_page_number }}" aria-label="Próxima página">›</a>{% endif %}
+      </nav>
+    {% endif %}
+
+    <aside class="promo-note reveal">
+      <span class="ornament ornament--left" aria-hidden="true"></span>
+      <p>Os preços promocionais valem até a data indicada em cada perfume ou enquanto durar o estoque.
+         Na dúvida, chame a gente no WhatsApp para confirmar a disponibilidade.</p>
+    </aside>
+  {% else %}
+    <div class="empty empty--big">
+      <p class="empty__title">Nenhuma promoção no momento</p>
+      <p>As próximas ofertas aparecem aqui. Siga a loja no Instagram para ser avisado(a) primeiro.</p>
+      <div class="cta-band__actions">
+        <a class="btn btn--gold" href="{% url 'catalog:list' %}">Ver catálogo</a>
+        <a class="btn btn--ghost" href="{{ store.instagram_url }}" target="_blank" rel="noopener">@{{ store.instagram }}</a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

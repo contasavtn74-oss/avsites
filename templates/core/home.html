@@ -75,6 +75,25 @@
   {% endif %}
 </section>
 
+{# ================= PROMOÇÕES (só aparece se houver) ================= #}
+{% if promotions %}
+<section class="section container home-promos" id="promocoes">
+  <header class="section__head reveal">
+    <p class="eyebrow">Por tempo limitado</p>
+    <h2 class="section__title">Promoções</h2>
+    <span class="rule" aria-hidden="true"></span>
+  </header>
+  <div class="grid grid--products grid--scroll">
+    {% for p in promotions %}{% include "partials/product_card.html" with show_savings=True %}{% endfor %}
+  </div>
+  {% if promo_count > promotions|length %}
+    <div class="center reveal"><a class="btn btn--gold" href="{% url 'core:promotions' %}">Ver todas as {{ promo_count }} promoções</a></div>
+  {% else %}
+    <div class="center reveal"><a class="btn btn--outline" href="{% url 'core:promotions' %}">Ver promoções</a></div>
+  {% endif %}
+</section>
+{% endif %}
+
 {# ================= EDITORIAL ================= #}
 <section class="editorial">
   <div class="editorial__inner container reveal">

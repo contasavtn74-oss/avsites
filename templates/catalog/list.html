@@ -18,6 +18,7 @@
     {% for c in categories %}
       <a href="?{% query_replace categoria=c.slug pagina='' %}" class="{% if active_category == c %}is-active{% endif %}">{{ c.name }}</a>
     {% endfor %}
+    {% if promo_count %}<a href="{% url 'core:promotions' %}" class="tabs__promo">% Promoções</a>{% endif %}
   </nav>
 
   <div class="toolbar">

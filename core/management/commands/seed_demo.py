@@ -6,12 +6,14 @@ Uso:  python manage.py seed_demo
 
 Pode ser executado várias vezes: não duplica registros.
 """
+from datetime import timedelta
 from decimal import Decimal
 from pathlib import Path
 
 from django.core.files import File
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.utils import timezone
 
 from catalog.models import Brand, Category, Perfume, PerfumeImage
 from core.models import Banner, SiteConfig
@@ -39,7 +41,8 @@ PERFUMES = [
     },
     {
         "img": "khamrah", "name": "Khamrah", "brand": "Lattafa", "cats": ["Unissex", "Árabes"],
-        "volume": 100, "price": "329.90", "promo": None, "new": False, "best": True, "stock": True,
+        "volume": 100, "price": "329.90", "promo": "279.90", "promo_days": 7, "new": False, "best": True,
+        "stock": True,
         "desc": "Quente e licoroso, Khamrah combina especiarias, tâmaras e pralinê em um rastro "
                 "elegante, perfeito para noites especiais e dias frios.",
         "top": "Canela, Noz-moscada, Bergamota", "heart": "Tâmaras, Pralinê, Tuberosa",
@@ -103,6 +106,7 @@ class Command(BaseCommand):
                 promo_price=Decimal(data["promo"]) if data["promo"] else None,
                 description=data["desc"], notes_top=data["top"], notes_heart=data["heart"],
                 notes_base=data["base"], is_new=data["new"], is_bestseller=data["best"],
+                promo_until=(timezone.localdate() + timedelta(days=data["promo_days"])) if data.get("promo_days") else None,
                 in_stock=data["stock"],
             )
             p.categories.set([cats[c] for c in data["cats"]])
