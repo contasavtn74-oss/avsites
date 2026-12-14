@@ -414,6 +414,7 @@ em { font-style: italic; }
 .card__volume { margin: 0; font-size: .72rem; color: var(--muted); letter-spacing: .1em; }
 .card__price { margin: .5rem 0 0; font-size: .9rem; font-weight: 500; letter-spacing: .06em; color: var(--ivory); }
 .card__price s { margin-right: .4rem; font-weight: 300; color: var(--muted); font-size: .78rem; }
+.card__deadline { margin: .35rem 0 0; font-size: .58rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
 @media (min-width: 700px) { .card__name { font-size: 1.45rem; } }
 
 .badge {
@@ -591,6 +592,8 @@ em { font-style: italic; }
 .product__price { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; margin: 1.8rem 0 1rem; }
 .product__price strong { font-family: var(--serif); font-size: 2.2rem; font-weight: 400; color: var(--gold-light); }
 .product__price s { color: var(--muted); }
+.product__deadline { margin: -.2rem 0 1.2rem; padding: .7rem 1rem; border: 1px solid var(--line); background: linear-gradient(90deg, rgba(201, 162, 74, .14), transparent); font-size: .78rem; letter-spacing: .06em; color: var(--text); }
+.product__deadline strong { color: var(--gold-light); font-weight: 600; }
 .product__status { display: flex; align-items: center; gap: .6rem; margin: 0 0 1.8rem; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; }
 .product__status span { width: 7px; height: 7px; border-radius: 50%; }
 .product__status.is-in span { background: #7FB77E; box-shadow: 0 0 10px #7FB77E; }

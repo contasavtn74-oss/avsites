@@ -259,3 +259,9 @@ textarea.input, .field textarea { min-height: 120px; resize: vertical; }
 .sheet .form-actions [hidden] { display: none; }
 @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } }
 @media (min-width: 700px) { .sheet { margin: auto; border-radius: 16px; } }
+.sheet__until { margin-top: .4rem; }
+.sheet__until label small { text-transform: none; letter-spacing: 0; color: var(--muted); font-weight: 400; }
+.sheet__quick--dates { margin: .1rem 0 .5rem; }
+.sheet__quick--dates button { min-width: 0; border-color: var(--line); color: var(--text); font-weight: 500; }
+.sheet__quick button.is-picked { background: var(--gold-gradient); color: #140D07; border-color: transparent; }
+input[type=date].input, .field input[type=date] { color-scheme: dark; }

@@ -4,6 +4,7 @@ Painel administrativo da Select Perfumes.
 Somente usuários da equipe (is_staff) acessam. A URL é secreta e definida
 na variável ADMIN_URL. Todas as ações que alteram dados usam POST + CSRF.
 """
+from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
@@ -14,6 +15,7 @@ from django.db.models import ProtectedError, Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
@@ -94,7 +96,7 @@ def index(request):
         "sold_out": perfumes.filter(in_stock=False).count(),
         "launches": perfumes.filter(is_new=True).count(),
         "bestsellers": perfumes.filter(is_bestseller=True).count(),
-        "on_sale": perfumes.filter(promo_price__isnull=False).count(),
+        "on_sale": perfumes.on_sale().count(),
         "brands": Brand.objects.count(),
     }
     recent = perfumes.select_related("brand").prefetch_related("images").order_by("-updated_at")[:6]
@@ -117,10 +119,11 @@ def product_list(request):
         "lancamentos": {"is_new": True},
         "mais-vendidos": {"is_bestseller": True},
         "ocultos": {"is_active": False},
-        "promocao": {"promo_price__isnull": False},
     }
     if status in filters:
         qs = qs.filter(**filters[status])
+    elif status == "promocao":
+        qs = qs.on_sale()
     return render(request, "dashboard/product_list.html", {
         "perfumes": qs, "q": q, "status": status, "section": "perfumes",
     })
@@ -170,7 +173,8 @@ def product_promo(request, pk):
 
     if request.POST.get("action") == "remove":
         perfume.promo_price = None
-        perfume.save(update_fields=["promo_price", "updated_at"])
+        perfume.promo_until = None
+        perfume.save(update_fields=["promo_price", "promo_until", "updated_at"])
         messages.success(request, f"“{perfume.name}” saiu da promoção. Preço normal: R$ {perfume.price}.".replace(".", ","))
         return redirect(next_url)
 
@@ -179,14 +183,26 @@ def product_promo(request, pk):
     if promo is None and percent.isdigit() and 1 <= int(percent) <= 95:
         promo = promo_from_percent(perfume.price, int(percent))
 
+    until = None
+    until_raw = request.POST.get("promo_until", "").strip()
+    if until_raw:
+        try:
+            until = date.fromisoformat(until_raw)
+        except ValueError:
+            until = False
+
     if promo is None:
         messages.error(request, "Informe o desconto em % ou o preço promocional.")
     elif not (0 < promo < perfume.price):
         messages.error(request, "O preço promocional precisa ser maior que zero e menor que o preço normal.")
+    elif until is False or (until and until < timezone.localdate()):
+        messages.error(request, "Escolha uma data de término de hoje em diante.")
     else:
         perfume.promo_price = promo.quantize(Decimal("0.01"))
-        perfume.save(update_fields=["promo_price", "updated_at"])
-        messages.success(request, f"“{perfume.name}” em promoção: {perfume.discount_percent}% OFF.")
+        perfume.promo_until = until
+        perfume.save(update_fields=["promo_price", "promo_until", "updated_at"])
+        prazo = f" até {until:%d/%m}" if until else " (sem data de término)"
+        messages.success(request, f"“{perfume.name}” em promoção: {perfume.discount_percent}% OFF{prazo}.")
     return redirect(next_url)
 
 

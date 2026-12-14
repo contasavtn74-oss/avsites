@@ -139,3 +139,76 @@ class PromoTests(TestCase):
     def test_form_switch_on_without_value_errors(self):
         r = self._form(on_sale="on")
         self.assertContains(r, "Informe o preço promocional ou o desconto")
+
+
+class PromoUntilTests(TestCase):
+    """Data de término da promoção."""
+
+    def setUp(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        self.today = timezone.localdate()
+        self.td = timedelta
+        get_user_model().objects.create_superuser("dono", "d@x.com", "Senha!Forte123")
+        self.client.login(username="dono", password="Senha!Forte123")
+        self.brand = Brand.objects.create(name="Lattafa")
+        self.p = Perfume.objects.create(name="Asad", brand=self.brand, price=Decimal("300.00"),
+                                        promo_price=Decimal("240.00"))
+        self.url = reverse("dashboard:product_promo", args=[self.p.pk])
+
+    def test_active_until_today(self):
+        self.p.promo_until = self.today
+        self.p.save()
+        self.assertTrue(self.p.has_promo)
+        self.assertEqual(self.p.promo_days_left, 0)
+        page = self.client.get(self.p.get_absolute_url())
+        self.assertContains(page, "Último dia!")
+        self.assertContains(page, "priceValidUntil")
+        self.assertContains(self.client.get("/catalogo/"), "Só hoje")
+
+    def test_expired_goes_back_to_normal_price(self):
+        self.p.promo_until = self.today - self.td(days=1)
+        self.p.save()
+        self.assertFalse(self.p.has_promo)
+        self.assertEqual(self.p.current_price, Decimal("300.00"))
+        self.assertEqual(Perfume.objects.on_sale().count(), 0)
+        # filtro de preço do catálogo usa o preço normal
+        self.assertNotContains(self.client.get("/catalogo/?preco=150-300&q=asad"), "R$ 240,00")
+        page = self.client.get(self.p.get_absolute_url()).content.decode()
+        self.assertNotIn("R$ 240,00", page)
+        self.assertEqual(self.client.get(reverse("dashboard:index")).context["stats"]["on_sale"], 0)
+
+    def test_quick_promo_with_date(self):
+        until = self.today + self.td(days=5)
+        self.client.post(self.url, {"action": "apply", "discount_percent": "10", "promo_until": until.isoformat()})
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.promo_until, until)
+        self.assertEqual(self.p.promo_price, Decimal("270.00"))
+
+    def test_quick_promo_rejects_past_date(self):
+        past = self.today - self.td(days=1)
+        self.client.post(self.url, {"action": "apply", "discount_percent": "50", "promo_until": past.isoformat()})
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.promo_price, Decimal("240.00"))  # não mudou
+        self.assertIsNone(self.p.promo_until)
+
+    def test_remove_clears_date(self):
+        self.p.promo_until = self.today + self.td(days=3)
+        self.p.save()
+        self.client.post(self.url, {"action": "remove"})
+        self.p.refresh_from_db()
+        self.assertIsNone(self.p.promo_price)
+        self.assertIsNone(self.p.promo_until)
+
+    def test_form_saves_date_and_rejects_past(self):
+        cat = Category.objects.create(name="Masculino")
+        base = {"name": "Asad", "brand": self.brand.pk, "categories": [cat.pk], "volume_ml": "100",
+                "price": "300", "promo_price": "", "description": "", "notes_top": "", "notes_heart": "",
+                "notes_base": "", "in_stock": "on", "is_active": "on", "on_sale": "on", "discount_percent": "20"}
+        url = reverse("dashboard:product_edit", args=[self.p.pk])
+        r = self.client.post(url, {**base, "promo_until": (self.today - self.td(days=2)).isoformat()})
+        self.assertContains(r, "não pode ser no passado")
+        until = self.today + self.td(days=10)
+        self.client.post(url, {**base, "promo_until": until.isoformat()})
+        self.p.refresh_from_db()
+        self.assertEqual((self.p.promo_price, self.p.promo_until), (Decimal("240.00"), until))

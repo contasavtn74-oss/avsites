@@ -184,7 +184,7 @@ O `railway.json` já roda as migrações e inicia o gunicorn.
 | Mudar a foto principal | Na edição, toque em **Tornar principal** na foto |
 | Marcar Esgotado/Disponível | Em **Perfumes**, toque na etiqueta verde/vermelha. A mudança vale na hora |
 | Destacar na página inicial | Toque em **Lançamento** ou **Mais vendido** (fica dourado) |
-| Colocar em promoção | Em **Perfumes**, toque em **% Promoção** no perfume, escolha o desconto (5%, 10%, 15%...) ou digite o preço e toque em **Aplicar promoção**. Também dá para fazer na edição do perfume, na seção **Promoção** |
+| Colocar em promoção | Em **Perfumes**, toque em **% Promoção** no perfume, escolha o desconto (5%, 10%, 15%...) ou digite o preço. Se quiser, escolha até quando vale (**Só hoje**, **Até domingo**, **7 dias**, **Fim do mês** ou uma data). No dia seguinte à data, o preço volta ao normal sozinho. Depois toque em **Aplicar promoção**. Também dá para fazer na edição do perfume, na seção **Promoção** |
 | Tirar da promoção | Toque em **% Promoção** e depois em **Tirar da promoção** (ou desligue o interruptor na edição) |
 | Ver o que está em promoção | No início do painel, toque em **Em promoção**, ou filtre a lista por **Em promoção** |
 | Esconder sem apagar | Edite e desligue **Visível no site** |

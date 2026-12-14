@@ -76,6 +76,19 @@
         {% include "dashboard/_field.html" with field=form.discount_percent %}
         {% include "dashboard/_field.html" with field=form.promo_price %}
       </div>
+      <div class="field{% if form.promo_until.errors %} has-error{% endif %} sheet__until">
+        <label for="{{ form.promo_until.id_for_label }}">Válida até <small>(opcional)</small></label>
+        <div class="sheet__quick sheet__quick--dates" role="group" aria-label="Término rápido">
+        <button type="button" data-until="none">Sem data</button>
+        <button type="button" data-until="today">Só hoje</button>
+        <button type="button" data-until="sunday">Até domingo</button>
+        <button type="button" data-until="7">7 dias</button>
+        <button type="button" data-until="month">Fim do mês</button>
+      </div>
+        {{ form.promo_until }}
+        <small class="help" data-until-help>{{ form.promo_until.help_text }}</small>
+        {% for e in form.promo_until.errors %}<small class="error">{{ e }}</small>{% endfor %}
+      </div>
       <div class="sheet__preview" data-promo-preview hidden>
         No site vai aparecer: <s data-prev-old></s> <b data-prev-new></b> <span class="chip chip--gold" data-prev-badge></span>
       </div>

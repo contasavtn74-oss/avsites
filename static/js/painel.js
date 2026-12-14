@@ -122,6 +122,48 @@
     return { pct, val, update, fromVal };
   }
 
+  /* Data de término: atalhos (Só hoje, Até domingo, 7 dias, Fim do mês) */
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const WEEK = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+  function wireUntil(root, emptyText) {
+    const input = $("input[name=promo_until]", root);
+    const help = $("[data-until-help]", root);
+    const chips = $$("button[data-until]", root);
+    const describe = () => {
+      chips.forEach((c) => c.classList.toggle("is-picked", !!c.dataset.picked && c.dataset.picked === input.value));
+      if (!input.value) {
+        help.textContent = emptyText;
+        chips.forEach((c) => c.classList.toggle("is-picked", c.dataset.until === "none"));
+        return;
+      }
+      const [y, m, d] = input.value.split("-").map(Number);
+      const day = new Date(y, m - 1, d);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const diff = Math.round((day - today) / 86400000);
+      const dd = String(d).padStart(2, "0") + "/" + String(m).padStart(2, "0");
+      const when = diff === 0 ? "hoje" : diff === 1 ? "amanhã" : (day.getDay() === 0 || day.getDay() === 6 ? "no " : "na ") + WEEK[day.getDay()];
+      help.textContent = diff < 0 ? "Essa data já passou: escolha de hoje em diante."
+        : "Termina " + when + " (" + dd + ") às 23h59. Depois, o preço volta ao normal sozinho.";
+    };
+    chips.forEach((b) => b.addEventListener("click", () => {
+      const t = new Date(); t.setHours(0, 0, 0, 0);
+      const k = b.dataset.until;
+      if (k === "none") input.value = "";
+      else {
+        if (k === "sunday") t.setDate(t.getDate() + ((7 - t.getDay()) % 7));
+        else if (k === "month") t.setMonth(t.getMonth() + 1, 0);
+        else if (k !== "today") t.setDate(t.getDate() + Number(k));
+        input.value = iso(t);
+      }
+      b.dataset.picked = input.value;
+      describe();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }));
+    input.addEventListener("change", describe);
+    describe();
+    return { input, describe };
+  }
+
   /* Janela rápida na lista de perfumes */
   const dialog = $("[data-promo-dialog]");
   if (dialog && typeof dialog.showModal === "function") {
@@ -129,6 +171,7 @@
     const err = $("[data-promo-error]", dialog);
     let price = 0;
     const promo = wirePromo(dialog, () => price, () => { err.hidden = true; });
+    const until = wireUntil(dialog, "Sem data de término: fica em promoção até você tirar.");
     $$("[data-promo-open]").forEach((btn) => btn.addEventListener("click", (e) => {
       e.preventDefault();
       price = num(btn.dataset.price);
@@ -138,6 +181,8 @@
       promo.val.value = btn.dataset.promo || "";
       promo.pct.value = "";
       promo.fromVal();
+      until.input.value = btn.dataset.until || "";
+      until.describe();
       $("[data-promo-remove]", dialog).hidden = !btn.dataset.promo;
       err.hidden = true;
       dialog.showModal();
@@ -151,6 +196,10 @@
         e.preventDefault();
         err.textContent = "Escolha um desconto ou digite um preço menor que " + brl(price) + ".";
         err.hidden = false;
+      } else if (until.input.value && until.input.value < iso(new Date())) {
+        e.preventDefault();
+        err.textContent = "A data de término não pode ser no passado.";
+        err.hidden = false;
       }
     });
   }
@@ -162,6 +211,7 @@
     const toggle = $("input[name=on_sale]", box);
     const fields = $("[data-promo-fields]", box);
     const promo = wirePromo(box, () => num(priceInput.value));
+    wireUntil(box, "Sem data de término: fica em promoção até você desligar.");
     const sync = () => { fields.hidden = !toggle.checked; };
     toggle.addEventListener("change", () => { sync(); if (toggle.checked) promo.pct.focus(); });
     [promo.pct, promo.val].forEach((i) => i.addEventListener("input", () => { if (i.value) { toggle.checked = true; sync(); } }));

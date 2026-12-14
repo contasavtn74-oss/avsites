@@ -28,6 +28,7 @@
         {% if p.has_promo %}<s>{{ p.price|brl }}</s>{% endif %}
         <span>{{ p.current_price|brl }}</span>
       </p>
+      {% if p.has_promo and p.promo_until %}<p class="card__deadline">{% if p.promo_days_left == 0 %}Só hoje{% else %}Oferta até {{ p.promo_until|date:"d/m" }}{% endif %}</p>{% endif %}
     </div>
   </a>
 </article>

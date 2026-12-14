@@ -3,6 +3,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
+from django.utils import timezone
 
 from catalog.models import Brand, Category, Perfume
 from core.models import Banner, SiteConfig
@@ -78,7 +79,7 @@ class PerfumeForm(StyledMixin, forms.ModelForm):
     class Meta:
         model = Perfume
         fields = [
-            "name", "brand", "categories", "volume_ml", "price", "promo_price",
+            "name", "brand", "categories", "volume_ml", "price", "promo_price", "promo_until",
             "description", "notes_top", "notes_heart", "notes_base",
             "in_stock", "is_new", "is_bestseller", "is_active",
         ]
@@ -88,6 +89,7 @@ class PerfumeForm(StyledMixin, forms.ModelForm):
             "price": forms.NumberInput(attrs={"step": "0.01", "inputmode": "decimal", "min": "0"}),
             "promo_price": forms.NumberInput(attrs={"step": "0.01", "inputmode": "decimal", "min": "0"}),
             "volume_ml": forms.NumberInput(attrs={"inputmode": "numeric", "min": "1"}),
+            "promo_until": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         }
 
     def __init__(self, *args, **kwargs):
@@ -100,9 +102,13 @@ class PerfumeForm(StyledMixin, forms.ModelForm):
         self.fields["notes_base"].widget.attrs["placeholder"] = "Ex.: Âmbar, Baunilha"
         self.fields["promo_price"].help_text = "Ou use o desconto em %: um calcula o outro."
         self.fields["promo_price"].widget.attrs["placeholder"] = "Ex.: 249,90"
+        self.fields["promo_until"].widget.attrs["min"] = timezone.localdate().isoformat()
         if self.instance.pk and self.instance.has_promo:
             self.fields["on_sale"].initial = True
             self.fields["discount_percent"].initial = self.instance.discount_percent
+        elif self.instance.pk and self.instance.promo_expired:
+            # Promoção vencida: o formulário abre "desligado" e limpo
+            self.initial.update({"promo_price": None, "promo_until": None})
 
     def clean(self):
         data = super().clean()
@@ -111,7 +117,11 @@ class PerfumeForm(StyledMixin, forms.ModelForm):
 
         if not data.get("on_sale"):
             data["promo_price"] = None  # promoção desligada: volta ao preço normal
+            data["promo_until"] = None
             return data
+        until = data.get("promo_until")
+        if until and until < timezone.localdate():
+            self.add_error("promo_until", "A data de término não pode ser no passado.")
         if price is None:
             return data
         if promo is None and percent:

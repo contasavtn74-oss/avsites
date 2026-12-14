@@ -2,8 +2,9 @@
 from urllib.parse import quote
 
 from django.db import models
-from django.db.models import Case, DecimalField, F, When
+from django.db.models import Case, DecimalField, F, Q, When
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.text import slugify
 
 from core.images import make_thumbnail, optimize_field
@@ -60,15 +61,28 @@ class Brand(models.Model):
         super().save(*args, **kwargs)
 
 
+def promo_active_q(prefix: str = "") -> Q:
+    """Condição de promoção ativa: tem preço promocional e a data de término não passou."""
+    today = timezone.localdate()
+    return (
+        Q(**{f"{prefix}promo_price__isnull": False, f"{prefix}promo_price__gt": 0})
+        & (Q(**{f"{prefix}promo_until__isnull": True}) | Q(**{f"{prefix}promo_until__gte": today}))
+    )
+
+
 class PerfumeQuerySet(models.QuerySet):
     def visible(self):
         return self.filter(is_active=True)
 
+    def on_sale(self):
+        """Perfumes com promoção ativa hoje."""
+        return self.filter(promo_active_q())
+
     def with_final_price(self):
-        """Anota 'final_price' = preço promocional (se houver) ou preço normal."""
+        """Anota 'final_price' = preço promocional (se a promoção estiver ativa) ou preço normal."""
         return self.annotate(
             final_price=Case(
-                When(promo_price__isnull=False, promo_price__gt=0, then=F("promo_price")),
+                When(promo_active_q(), then=F("promo_price")),
                 default=F("price"),
                 output_field=DecimalField(max_digits=10, decimal_places=2),
             )
@@ -85,6 +99,8 @@ class Perfume(models.Model):
     promo_price = models.DecimalField("preço promocional (R$)", max_digits=10, decimal_places=2,
                                       null=True, blank=True,
                                       help_text="Opcional. Deixe vazio se não estiver em promoção.")
+    promo_until = models.DateField("promoção válida até", null=True, blank=True,
+                                   help_text="Opcional. No dia seguinte, o preço volta ao normal sozinho.")
     description = models.TextField("descrição", blank=True)
     notes_top = models.CharField("notas de topo", max_length=255, blank=True,
                                  help_text="Separe por vírgula. Ex.: Bergamota, Pimenta-rosa")
@@ -119,7 +135,22 @@ class Perfume(models.Model):
     # ---------- Ajudantes usados nos templates ----------
     @property
     def has_promo(self) -> bool:
-        return bool(self.promo_price and self.promo_price < self.price)
+        """Promoção ativa: tem preço promocional menor e a data de término não passou."""
+        if not (self.promo_price and self.promo_price < self.price):
+            return False
+        return self.promo_until is None or self.promo_until >= timezone.localdate()
+
+    @property
+    def promo_expired(self) -> bool:
+        """Tinha promoção, mas a data de término já passou."""
+        return bool(self.promo_price and self.promo_until and self.promo_until < timezone.localdate())
+
+    @property
+    def promo_days_left(self):
+        """Dias até o fim da promoção (0 = termina hoje). None se não tiver data."""
+        if not (self.has_promo and self.promo_until):
+            return None
+        return (self.promo_until - timezone.localdate()).days
 
     @property
     def current_price(self):
