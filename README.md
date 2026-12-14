@@ -3,7 +3,7 @@
 Site oficial e catálogo de perfumes da **Select Perfumes – Importados**
 (Rua Goiás, nº 21 – São José da Laje/AL), com painel administrativo exclusivo do dono.
 
-> *O aroma perfeito pra cada momento.*
+> *O aroma perfeito para cada momento.*
 
 - **Backend:** 100% Python, com Django 5.2
 - **Frontend:** HTML5, CSS3 e JavaScript leve (templates do Django, sem frameworks)

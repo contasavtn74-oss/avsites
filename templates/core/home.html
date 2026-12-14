@@ -16,7 +16,7 @@
           <img class="hero__logo" src="{% static 'img/logo.png' %}" alt="Select Perfumes" width="220" height="220">
         {% endif %}
         <p class="eyebrow">Perfumaria importada · São José da Laje</p>
-        <h1 class="hero__title">{% if b.title %}{{ b.title }}{% else %}O aroma perfeito<br><em>pra cada momento.</em>{% endif %}</h1>
+        <h1 class="hero__title">{% if b.title %}{{ b.title }}{% else %}O aroma perfeito<br><em>para cada momento.</em>{% endif %}</h1>
         {% if b.subtitle %}<p class="hero__subtitle">{{ b.subtitle }}</p>{% endif %}
         <a class="btn btn--gold" href="{{ b.button_link }}">{{ b.button_text }}</a>
       </div>
@@ -26,7 +26,7 @@
       <div class="hero__content">
         <img class="hero__logo" src="{% static 'img/logo.png' %}" alt="Select Perfumes" width="220" height="220">
         <p class="eyebrow">Perfumaria importada · São José da Laje</p>
-        <h1 class="hero__title">O aroma perfeito<br><em>pra cada momento.</em></h1>
+        <h1 class="hero__title">O aroma perfeito<br><em>para cada momento.</em></h1>
         <a class="btn btn--gold" href="{% url 'catalog:list' %}">Ver catálogo</a>
       </div>
     </div>
