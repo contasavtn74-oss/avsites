@@ -1,0 +1,37 @@
+{% load static %}
+<footer class="footer">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      {% include "partials/logo.html" %}
+      <p class="footer__slogan">O aroma perfeito pra cada momento.</p>
+    </div>
+    <div>
+      <h3 class="footer__title">Navegue</h3>
+      <ul class="footer__list">
+        <li><a href="{% url 'catalog:list' %}">Catálogo</a></li>
+        <li><a href="{% url 'catalog:list' %}?categoria=masculino">Masculino</a></li>
+        <li><a href="{% url 'catalog:list' %}?categoria=feminino">Feminino</a></li>
+        <li><a href="{% url 'catalog:list' %}?categoria=kits-e-presentes">Kits e presentes</a></li>
+        <li><a href="{% url 'core:about' %}">Nossa história</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="footer__title">Visite a loja</h3>
+      <address class="footer__list">
+        {{ store.address }}<br>
+        {% for line in store.hours_lines %}<span class="muted">{{ line }}</span><br>{% endfor %}
+      </address>
+    </div>
+    <div>
+      <h3 class="footer__title">Atendimento</h3>
+      <ul class="footer__list">
+        <li><a href="{{ whatsapp_general_url }}" target="_blank" rel="noopener">WhatsApp {{ store.whatsapp_display }}</a></li>
+        <li><a href="{{ store.instagram_url }}" target="_blank" rel="noopener">Instagram @{{ store.instagram }}</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer__bottom">
+    <span>© {% now "Y" %} Select Perfumes – Importados. Todos os direitos reservados.</span>
+    <span>Perfumes 100% originais</span>
+  </div>
+</footer>

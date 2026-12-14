@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sobre a Select Perfumes | Perfumaria importada em São José da Laje – AL{% endblock %}
+{% block description %}Conheça a história da Select Perfumes, referência em perfumaria importada em São José da Laje – AL. Originalidade, atendimento e variedade.{% endblock %}
+{% block og_title %}Sobre a Select Perfumes{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <p class="eyebrow">Nossa história</p>
+  <h1 class="page-hero__title">A arte de <em>escolher bem</em></h1>
+</section>
+
+<section class="container about">
+  <figure class="about__photo reveal">
+    {% if store.facade_image %}
+      <img src="{{ store.facade_image.url }}" alt="Fachada da loja Select Perfumes em São José da Laje" loading="lazy">
+    {% else %}
+      <img src="{% static 'img/fachada-placeholder.jpg' %}" alt="Fachada da loja Select Perfumes (imagem ilustrativa)" loading="lazy">
+    {% endif %}
+    <figcaption>{{ store.address }}</figcaption>
+  </figure>
+  <div class="about__text reveal">
+    <span class="ornament ornament--left" aria-hidden="true"></span>
+    {{ store.about_text|linebreaks }}
+    <a class="btn btn--outline" href="{% url 'catalog:list' %}">Explorar o catálogo</a>
+  </div>
+</section>
+
+<section class="values values--light">
+  <div class="container">
+    <header class="section__head">
+      <p class="eyebrow">O que nos guia</p>
+      <h2 class="section__title">Nossos valores</h2>
+      <span class="rule" aria-hidden="true"></span>
+    </header>
+    <div class="values__grid">
+      <div class="value reveal">
+        <span class="value__num">I</span>
+        <h3>Originalidade</h3>
+        <p>Trabalhamos exclusivamente com perfumes importados originais. Sua confiança é o nosso maior patrimônio.</p>
+      </div>
+      <div class="value reveal">
+        <span class="value__num">II</span>
+        <h3>Atendimento</h3>
+        <p>Recebemos cada cliente com atenção e conhecimento, para indicar a fragrância certa para cada momento.</p>
+      </div>
+      <div class="value reveal">
+        <span class="value__num">III</span>
+        <h3>Variedade</h3>
+        <p>Das grifes clássicas aos árabes mais desejados: masculinos, femininos, unissex e kits para presentear.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band container reveal">
+  <h2 class="section__title">Venha nos visitar</h2>
+  <p>{{ store.address }}</p>
+  <div class="cta-band__actions">
+    <a class="btn btn--gold" href="{% url 'core:contact' %}">Como chegar</a>
+  </div>
+</section>
+{% endblock %}

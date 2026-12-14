@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+{# ================= HERO / BANNERS ================= #}
+<section class="hero" data-slider>
+  {% for b in banners %}
+    <div class="hero__slide{% if forloop.first %} is-active{% endif %}" data-slide>
+      <picture>
+        {% if b.image_mobile %}<source media="(max-width: 700px)" srcset="{{ b.image_mobile.url }}">{% endif %}
+        <img class="hero__bg" src="{{ b.image.url }}" alt="" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+      </picture>
+      <div class="hero__content">
+        {% if forloop.first %}
+          <img class="hero__logo" src="{% static 'img/logo.png' %}" alt="Select Perfumes" width="220" height="220">
+        {% endif %}
+        <p class="eyebrow">Perfumaria importada · São José da Laje</p>
+        <h1 class="hero__title">{% if b.title %}{{ b.title }}{% else %}O aroma perfeito<br><em>pra cada momento.</em>{% endif %}</h1>
+        {% if b.subtitle %}<p class="hero__subtitle">{{ b.subtitle }}</p>{% endif %}
+        <a class="btn btn--gold" href="{{ b.button_link }}">{{ b.button_text }}</a>
+      </div>
+    </div>
+  {% empty %}
+    <div class="hero__slide hero__slide--plain is-active">
+      <div class="hero__content">
+        <img class="hero__logo" src="{% static 'img/logo.png' %}" alt="Select Perfumes" width="220" height="220">
+        <p class="eyebrow">Perfumaria importada · São José da Laje</p>
+        <h1 class="hero__title">O aroma perfeito<br><em>pra cada momento.</em></h1>
+        <a class="btn btn--gold" href="{% url 'catalog:list' %}">Ver catálogo</a>
+      </div>
+    </div>
+  {% endfor %}
+  {% if banners|length > 1 %}
+    <div class="hero__dots" role="tablist" aria-label="Banners">
+      {% for b in banners %}<button type="button" class="{% if forloop.first %}is-active{% endif %}" aria-label="Banner {{ forloop.counter }}" data-dot="{{ forloop.counter0 }}"></button>{% endfor %}
+    </div>
+  {% endif %}
+  <a class="hero__scroll" href="#lancamentos" aria-label="Rolar para baixo"><span></span></a>
+</section>
+
+{# ================= MANIFESTO ================= #}
+<section class="manifesto container reveal">
+  <span class="ornament" aria-hidden="true"></span>
+  <p class="manifesto__text">Fragrâncias selecionadas das grandes casas do mundo, com <em>originalidade garantida</em> e um atendimento feito para você encontrar a sua assinatura.</p>
+</section>
+
+{# ================= CATEGORIAS ================= #}
+{% if categories %}
+<section class="section container">
+  <nav class="cat-strip reveal" aria-label="Categorias">
+    {% for c in categories %}
+      <a href="{{ c.get_absolute_url }}" class="cat-strip__item">
+        <span class="cat-strip__num">{{ forloop.counter|stringformat:"02d" }}</span>
+        <span class="cat-strip__name">{{ c.name }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+</section>
+{% endif %}
+
+{# ================= LANÇAMENTOS ================= #}
+<section class="section container" id="lancamentos">
+  <header class="section__head reveal">
+    <p class="eyebrow">Novidades</p>
+    <h2 class="section__title">Lançamentos</h2>
+    <span class="rule" aria-hidden="true"></span>
+  </header>
+  {% if launches %}
+    <div class="grid grid--products grid--scroll">
+      {% for p in launches %}{% include "partials/product_card.html" %}{% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">Em breve novos lançamentos por aqui.</p>
+  {% endif %}
+</section>
+
+{# ================= EDITORIAL ================= #}
+<section class="editorial">
+  <div class="editorial__inner container reveal">
+    <p class="eyebrow">A Maison</p>
+    <h2 class="editorial__title">Cada perfume conta uma história.<br><em>Escolha a sua.</em></h2>
+    <p class="editorial__text">Na Select, você é recebido com tempo, cuidado e conhecimento. Experimente, compare e descubra a fragrância que combina com a sua personalidade.</p>
+    <a class="btn btn--outline" href="{% url 'core:about' %}">Conheça a loja</a>
+  </div>
+</section>
+
+{# ================= MAIS VENDIDOS ================= #}
+<section class="section container">
+  <header class="section__head reveal">
+    <p class="eyebrow">Os preferidos</p>
+    <h2 class="section__title">Mais vendidos</h2>
+    <span class="rule" aria-hidden="true"></span>
+  </header>
+  {% if bestsellers %}
+    <div class="grid grid--products grid--scroll">
+      {% for p in bestsellers %}{% include "partials/product_card.html" %}{% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">Os mais desejados aparecem aqui em breve.</p>
+  {% endif %}
+  <div class="center reveal"><a class="btn btn--outline" href="{% url 'catalog:list' %}">Ver catálogo completo</a></div>
+</section>
+
+{# ================= VALORES ================= #}
+<section class="values">
+  <div class="container values__grid">
+    <div class="value reveal">
+      <span class="value__icon" aria-hidden="true">✦</span>
+      <h3>Originalidade</h3>
+      <p>Somente perfumes importados originais, com procedência garantida.</p>
+    </div>
+    <div class="value reveal">
+      <span class="value__icon" aria-hidden="true">✦</span>
+      <h3>Atendimento</h3>
+      <p>Consultoria personalizada na loja e pelo WhatsApp.</p>
+    </div>
+    <div class="value reveal">
+      <span class="value__icon" aria-hidden="true">✦</span>
+      <h3>Variedade</h3>
+      <p>Das grandes grifes aos árabes mais desejados do momento.</p>
+    </div>
+  </div>
+</section>
+
+{# ================= CHAMADA FINAL ================= #}
+<section class="cta-band container reveal">
+  <h2 class="section__title">Encontre seu perfume ideal</h2>
+  <p>Fale com a nossa equipe e receba uma indicação personalizada.</p>
+  <div class="cta-band__actions">
+    <a class="btn btn--gold" href="{{ whatsapp_general_url }}" target="_blank" rel="noopener">Atendimento no WhatsApp</a>
+    <a class="btn btn--ghost" href="{{ store.instagram_url }}" target="_blank" rel="noopener">Siga @{{ store.instagram }}</a>
+  </div>
+</section>
+{% endblock %}

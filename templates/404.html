@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Página não encontrada | Select Perfumes{% endblock %}
+{% block content %}
+<section class="page-hero page-hero--error">
+  <p class="eyebrow">Erro 404</p>
+  <h1 class="page-hero__title">Esta fragrância <em>se perdeu no ar</em></h1>
+  <p class="page-hero__count">A página que você procura não existe ou foi removida.</p>
+  <a class="btn btn--gold" href="{% url 'catalog:list' %}">Ver catálogo</a>
+</section>
+{% endblock %}

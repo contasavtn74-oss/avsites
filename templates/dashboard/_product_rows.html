@@ -1,0 +1,38 @@
+{% load store_tags %}
+{% if perfumes %}
+<ul class="rows">
+  {% for p in perfumes %}
+  <li class="row{% if not p.is_active %} is-hidden{% endif %}">
+    <a class="row__thumb" href="{% url 'dashboard:product_edit' p.pk %}">
+      {% with img=p.main_image %}{% if img %}<img src="{{ img.thumb_url }}" alt="" loading="lazy">{% else %}<span>SP</span>{% endif %}{% endwith %}
+    </a>
+    <div class="row__info">
+      <a href="{% url 'dashboard:product_edit' p.pk %}" class="row__name">{{ p.name }}</a>
+      <span class="row__meta">{{ p.brand.name }} · {{ p.volume_ml }}ml · {% if p.has_promo %}<s>{{ p.price|brl }}</s> {% endif %}<b>{{ p.current_price|brl }}</b></span>
+      <div class="toggles">
+        <form method="post" action="{% url 'dashboard:product_toggle' p.pk 'in_stock' %}" data-toggle>
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" class="chip {% if p.in_stock %}chip--ok{% else %}chip--off{% endif %}" data-on="Disponível" data-off="Esgotado" aria-pressed="{{ p.in_stock|yesno:'true,false' }}">{% if p.in_stock %}Disponível{% else %}Esgotado{% endif %}</button>
+        </form>
+        <form method="post" action="{% url 'dashboard:product_toggle' p.pk 'is_new' %}" data-toggle>
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" class="chip {% if p.is_new %}chip--gold{% endif %}" data-on="★ Lançamento" data-off="Lançamento" aria-pressed="{{ p.is_new|yesno:'true,false' }}">{% if p.is_new %}★ {% endif %}Lançamento</button>
+        </form>
+        <form method="post" action="{% url 'dashboard:product_toggle' p.pk 'is_bestseller' %}" data-toggle>
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" class="chip {% if p.is_bestseller %}chip--gold{% endif %}" data-on="★ Mais vendido" data-off="Mais vendido" aria-pressed="{{ p.is_bestseller|yesno:'true,false' }}">{% if p.is_bestseller %}★ {% endif %}Mais vendido</button>
+        </form>
+        {% if not p.is_active %}<span class="chip chip--off">Oculto</span>{% endif %}
+      </div>
+    </div>
+    <div class="row__actions">
+      <a class="icon-btn" href="{% url 'dashboard:product_edit' p.pk %}" title="Editar" aria-label="Editar {{ p.name }}">✎</a>
+      <a class="icon-btn" href="{{ p.get_absolute_url }}" target="_blank" rel="noopener" title="Ver no site" aria-label="Ver {{ p.name }} no site">↗</a>
+      <a class="icon-btn icon-btn--danger" href="{% url 'dashboard:product_delete' p.pk %}" title="Remover" aria-label="Remover {{ p.name }}">✕</a>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+  <p class="empty">Nenhum perfume encontrado.</p>
+{% endif %}

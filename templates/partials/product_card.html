@@ -1,0 +1,29 @@
+{% load store_tags %}
+<article class="card reveal">
+  <a class="card__link" href="{{ p.get_absolute_url }}">
+    <div class="card__media">
+      {% with img=p.main_image %}
+        {% if img %}
+          <img src="{{ img.thumb_url }}" alt="{{ p.name }} – {{ p.brand.name }}" loading="lazy" decoding="async" width="640" height="800">
+        {% else %}
+          <div class="card__placeholder"><span>SP</span></div>
+        {% endif %}
+      {% endwith %}
+      <div class="card__badges">
+        {% if not p.in_stock %}<span class="badge badge--soldout">Esgotado</span>
+        {% elif p.has_promo %}<span class="badge badge--gold">−{{ p.discount_percent }}%</span>
+        {% elif p.is_new %}<span class="badge">Lançamento</span>{% endif %}
+      </div>
+      <span class="card__cta">Ver detalhes</span>
+    </div>
+    <div class="card__body">
+      <p class="card__brand">{{ p.brand.name }}</p>
+      <h3 class="card__name">{{ p.name }}</h3>
+      <p class="card__volume">{{ p.volume_ml }} ml</p>
+      <p class="card__price">
+        {% if p.has_promo %}<s>{{ p.price|brl }}</s>{% endif %}
+        <span>{{ p.current_price|brl }}</span>
+      </p>
+    </div>
+  </a>
+</article>

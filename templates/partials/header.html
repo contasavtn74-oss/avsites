@@ -1,0 +1,54 @@
+{% url 'core:home' as home_url %}{% url 'catalog:list' as catalog_url %}{% url 'core:about' as about_url %}{% url 'core:contact' as contact_url %}
+<header class="header" data-header>
+  <div class="header__inner container">
+    <button class="header__burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu" data-menu-open>
+      <span></span><span></span>
+    </button>
+
+    <nav class="nav nav--left" aria-label="Principal">
+      <a href="{{ home_url }}" class="{% if request.path == home_url %}is-active{% endif %}">Início</a>
+      <a href="{{ catalog_url }}" class="{% if catalog_url in request.path %}is-active{% endif %}">Catálogo</a>
+    </nav>
+
+    <a class="header__logo" href="{{ home_url }}" aria-label="Select Perfumes – página inicial">
+      {% include "partials/logo.html" %}
+    </a>
+
+    <nav class="nav nav--right" aria-label="Institucional">
+      <a href="{{ about_url }}" class="{% if request.path == about_url %}is-active{% endif %}">Sobre</a>
+      <a href="{{ contact_url }}" class="{% if request.path == contact_url %}is-active{% endif %}">Contato</a>
+    </nav>
+
+    <button class="header__search" type="button" aria-label="Buscar perfume" data-search-open>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.4"/></svg>
+    </button>
+  </div>
+</header>
+
+{# Menu do celular (tela cheia) #}
+<div class="menu" id="menu" aria-hidden="true" data-menu>
+  <button class="menu__close" type="button" aria-label="Fechar menu" data-menu-close>&times;</button>
+  <nav class="menu__nav" aria-label="Menu">
+    <a href="{{ home_url }}">Início</a>
+    <a href="{{ catalog_url }}">Catálogo</a>
+    <a href="{{ catalog_url }}?categoria=masculino">Masculino</a>
+    <a href="{{ catalog_url }}?categoria=feminino">Feminino</a>
+    <a href="{{ catalog_url }}?categoria=arabes">Árabes</a>
+    <a href="{{ about_url }}">Sobre</a>
+    <a href="{{ contact_url }}">Contato</a>
+  </nav>
+  <div class="menu__foot">
+    <a href="{{ whatsapp_general_url }}" target="_blank" rel="noopener">{{ store.whatsapp_display }}</a>
+    <a href="{{ store.instagram_url }}" target="_blank" rel="noopener">@{{ store.instagram }}</a>
+  </div>
+</div>
+
+{# Busca em sobreposição #}
+<div class="search-overlay" aria-hidden="true" data-search>
+  <button class="menu__close" type="button" aria-label="Fechar busca" data-search-close>&times;</button>
+  <form class="search-overlay__form" action="{{ catalog_url }}" method="get" role="search">
+    <label for="busca-global" class="eyebrow">O que você procura?</label>
+    <input id="busca-global" type="search" name="q" placeholder="Nome do perfume ou marca" autocomplete="off">
+    <button type="submit" class="btn btn--gold">Buscar</button>
+  </form>
+</div>

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load store_tags %}
+{% block title %}{{ perfume.name }} {{ perfume.brand.name }} {{ perfume.volume_ml }}ml | Select Perfumes{% endblock %}
+{% block description %}{{ perfume.name }} – {{ perfume.brand.name }}, {{ perfume.volume_ml }}ml por {{ perfume.current_price|brl }}. {{ perfume.description|truncatechars:120 }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ perfume.name }} – {{ perfume.brand.name }} {{ perfume.volume_ml }}ml | {{ perfume.current_price|brl }}{% endblock %}
+{% block og_description %}{% if perfume.in_stock %}Disponível na Select Perfumes.{% else %}Esgotado no momento – fale conosco.{% endif %} {{ perfume.description|truncatechars:140 }}{% endblock %}
+{% block og_image %}{% if perfume.main_image %}{% absolute perfume.main_image.image.url %}{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "{{ perfume.name|escapejs }}",
+  "brand": {"@type": "Brand", "name": "{{ perfume.brand.name|escapejs }}"},
+  {% if perfume.main_image %}"image": "{% absolute perfume.main_image.image.url %}",{% endif %}
+  "description": "{{ perfume.description|truncatechars:300|escapejs }}",
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": "BRL",
+    "price": "{{ perfume.current_price|stringformat:'.2f' }}",
+    "availability": "https://schema.org/{% if perfume.in_stock %}InStock{% else %}OutOfStock{% endif %}"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container product">
+  <nav class="breadcrumb" aria-label="Você está em">
+    <a href="{% url 'core:home' %}">Início</a><span>/</span>
+    <a href="{% url 'catalog:list' %}">Catálogo</a><span>/</span>
+    <span aria-current="page">{{ perfume.name }}</span>
+  </nav>
+
+  <div class="product__layout">
+    {# Galeria de fotos #}
+    <div class="gallery" data-gallery>
+      <div class="gallery__main">
+        {% if images %}
+          {% for img in images %}
+            <img src="{{ img.image.url }}" alt="{{ perfume.name }} – foto {{ forloop.counter }}" class="gallery__img{% if forloop.first %} is-active{% endif %}" data-gallery-img {% if not forloop.first %}loading="lazy"{% endif %}>
+          {% endfor %}
+        {% else %}
+          <div class="card__placeholder card__placeholder--big"><span>SP</span></div>
+        {% endif %}
+        {% if not perfume.in_stock %}<span class="badge badge--soldout badge--big">Esgotado</span>{% endif %}
+      </div>
+      {% if images|length > 1 %}
+        <div class="gallery__thumbs">
+          {% for img in images %}
+            <button type="button" class="gallery__thumb{% if forloop.first %} is-active{% endif %}" data-gallery-thumb="{{ forloop.counter0 }}" aria-label="Ver foto {{ forloop.counter }}">
+              <img src="{{ img.thumb_url }}" alt="" loading="lazy">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    {# Informações #}
+    <div class="product__info">
+      <p class="eyebrow">{{ perfume.brand.name }}</p>
+      <h1 class="product__name">{{ perfume.name }}</h1>
+      <p class="product__meta">
+        {{ perfume.volume_ml }} ml
+        {% for c in perfume.categories.all %}<span class="dot">·</span><a href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
+      </p>
+
+      <div class="product__price">
+        {% if perfume.has_promo %}
+          <s>{{ perfume.price|brl }}</s>
+          <strong>{{ perfume.promo_price|brl }}</strong>
+          <span class="badge badge--gold">−{{ perfume.discount_percent }}%</span>
+        {% else %}
+          <strong>{{ perfume.price|brl }}</strong>
+        {% endif %}
+      </div>
+
+      <p class="product__status {% if perfume.in_stock %}is-in{% else %}is-out{% endif %}">
+        <span aria-hidden="true"></span>{% if perfume.in_stock %}Disponível para pronta entrega{% else %}Esgotado no momento{% endif %}
+      </p>
+
+      <a class="btn btn--gold btn--block btn--wa" href="{{ buy_url }}" target="_blank" rel="noopener">
+        {% include "partials/icon_whatsapp.html" %}
+        {% if perfume.in_stock %}Comprar pelo WhatsApp{% else %}Avise-me quando chegar{% endif %}
+      </a>
+      <p class="product__hint">Você será direcionado ao WhatsApp da loja com a mensagem pronta.</p>
+
+      {% if perfume.description %}
+        <div class="product__desc">{{ perfume.description|linebreaks }}</div>
+      {% endif %}
+
+      {% if perfume.has_notes %}
+        <section class="notes" aria-label="Pirâmide olfativa">
+          <h2 class="notes__title">Pirâmide olfativa</h2>
+          {% for label, items in perfume.notes %}
+            {% if items %}
+              <div class="notes__row">
+                <span class="notes__label">Notas de {{ label|lower }}</span>
+                <span class="notes__items">{{ items|join:" · " }}</span>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </section>
+      {% endif %}
+
+      <ul class="assurances">
+        <li>✦ Produto 100% original</li>
+        <li>✦ Retire na loja: {{ store.address }}</li>
+        <li>✦ Atendimento personalizado</li>
+      </ul>
+    </div>
+  </div>
+
+  {% if related %}
+    <section class="section">
+      <header class="section__head">
+        <p class="eyebrow">Você também pode gostar</p>
+        <h2 class="section__title">Sugestões</h2>
+        <span class="rule" aria-hidden="true"></span>
+      </header>
+      <div class="grid grid--products grid--scroll">
+        {% for p in related %}{% include "partials/product_card.html" %}{% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+
+{# Barra fixa de compra no celular #}
+<div class="buybar">
+  <div>
+    <span class="buybar__name">{{ perfume.name }}</span>
+    <span class="buybar__price">{{ perfume.current_price|brl }}</span>
+  </div>
+  <a class="btn btn--gold" href="{{ buy_url }}" target="_blank" rel="noopener">{% if perfume.in_stock %}Comprar{% else %}Avise-me{% endif %}</a>
+</div>
+{% endblock %}

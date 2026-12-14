@@ -1,0 +1,14 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Remover{% endblock %}
+{% block content %}
+<section class="panel confirm">
+  <p class="kicker">Confirmação</p>
+  <h1>Remover {{ kind }} “{{ object }}”?</h1>
+  <p>Esta ação não pode ser desfeita.{% if kind == "perfume" %} As fotos deste perfume também serão apagadas.{% endif %}</p>
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button type="submit" class="btn btn--danger">Sim, remover</button>
+    <a href="{{ cancel_url }}" class="btn btn--outline">Cancelar</a>
+  </form>
+</section>
+{% endblock %}

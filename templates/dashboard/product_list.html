@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Perfumes{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="kicker">Catálogo</p>
+    <h1>Perfumes <small>({{ perfumes|length }})</small></h1>
+  </div>
+  <a class="btn btn--gold" href="{% url 'dashboard:product_add' %}">+ Novo perfume</a>
+</div>
+
+<form method="get" class="searchbar">
+  <input class="input" type="search" name="q" value="{{ q }}" placeholder="Buscar por nome ou marca">
+  <select class="input" name="status" onchange="this.form.submit()">
+    <option value="">Todos</option>
+    <option value="disponiveis" {% if status == 'disponiveis' %}selected{% endif %}>Disponíveis</option>
+    <option value="esgotados" {% if status == 'esgotados' %}selected{% endif %}>Esgotados</option>
+    <option value="lancamentos" {% if status == 'lancamentos' %}selected{% endif %}>Lançamentos</option>
+    <option value="mais-vendidos" {% if status == 'mais-vendidos' %}selected{% endif %}>Mais vendidos</option>
+    <option value="ocultos" {% if status == 'ocultos' %}selected{% endif %}>Ocultos do site</option>
+  </select>
+  <button class="btn btn--outline" type="submit">Buscar</button>
+</form>
+
+<p class="hint">Toque nas etiquetas para ligar/desligar: <b>Disponível/Esgotado</b>, <b>Lançamento</b> e <b>Mais vendido</b>. A mudança aparece no site na hora.</p>
+
+<section class="panel panel--flush">
+  {% include "dashboard/_product_rows.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load store_tags %}
+{% block title %}{% if active_category %}{{ active_category.name }} – {% endif %}Catálogo de perfumes importados | Select Perfumes{% endblock %}
+{% block description %}Catálogo de perfumes importados originais{% if active_category %} – {{ active_category.name }}{% endif %}: masculinos, femininos, unissex, árabes e kits. Select Perfumes, São José da Laje – AL.{% endblock %}
+{% block og_title %}Catálogo{% if active_category %} – {{ active_category.name }}{% endif %} | Select Perfumes{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <p class="eyebrow">Select Perfumes</p>
+  <h1 class="page-hero__title">{% if active_category %}{{ active_category.name }}{% elif q %}Resultados para “{{ q }}”{% else %}Catálogo{% endif %}</h1>
+  <p class="page-hero__count">{{ total }} fragrância{{ total|pluralize }}</p>
+</section>
+
+<div class="container catalog">
+  {# Categorias em abas #}
+  <nav class="tabs" aria-label="Categorias">
+    <a href="?{% query_replace categoria='' pagina='' %}" class="{% if not active_category %}is-active{% endif %}">Todos</a>
+    {% for c in categories %}
+      <a href="?{% query_replace categoria=c.slug pagina='' %}" class="{% if active_category == c %}is-active{% endif %}">{{ c.name }}</a>
+    {% endfor %}
+  </nav>
+
+  <div class="toolbar">
+    <form class="toolbar__search" method="get" role="search">
+      {% if active_category %}<input type="hidden" name="categoria" value="{{ active_category.slug }}">{% endif %}
+      <input type="search" name="q" value="{{ q }}" placeholder="Buscar por nome ou marca" aria-label="Buscar por nome ou marca">
+      <button type="submit" aria-label="Buscar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.4"/></svg></button>
+    </form>
+    <button class="toolbar__filter-btn" type="button" data-filters-open aria-controls="filtros">Filtrar</button>
+  </div>
+
+  <div class="catalog__layout">
+    {# Filtros (gaveta lateral no celular) #}
+    <aside class="filters" id="filtros" data-filters aria-label="Filtros">
+      <div class="filters__head">
+        <span class="eyebrow">Filtros</span>
+        <button type="button" class="menu__close" data-filters-close aria-label="Fechar filtros">&times;</button>
+      </div>
+      <form method="get" class="filters__form" data-filters-form>
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+        <fieldset>
+          <legend>Categoria</legend>
+          <label class="opt"><input type="radio" name="categoria" value="" {% if not active_category %}checked{% endif %}> Todas</label>
+          {% for c in categories %}
+            <label class="opt"><input type="radio" name="categoria" value="{{ c.slug }}" {% if active_category == c %}checked{% endif %}> {{ c.name }}</label>
+          {% endfor %}
+        </fieldset>
+        <fieldset>
+          <legend>Marca</legend>
+          <select name="marca" aria-label="Marca">
+            <option value="">Todas as marcas</option>
+            {% for b in brands %}<option value="{{ b.slug }}" {% if active_brand == b %}selected{% endif %}>{{ b.name }} ({{ b.total }})</option>{% endfor %}
+          </select>
+        </fieldset>
+        <fieldset>
+          <legend>Faixa de preço</legend>
+          <label class="opt"><input type="radio" name="preco" value="" {% if not price_code %}checked{% endif %}> Qualquer valor</label>
+          {% for code, label, low, high in price_ranges %}
+            <label class="opt"><input type="radio" name="preco" value="{{ code }}" {% if price_code == code %}checked{% endif %}> {{ label }}</label>
+          {% endfor %}
+        </fieldset>
+        <fieldset>
+          <legend>Ordenar por</legend>
+          <select name="ordem" aria-label="Ordenar por">
+            {% for key, label in orderings %}<option value="{{ key }}" {% if order == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </fieldset>
+        <div class="filters__actions">
+          <button type="submit" class="btn btn--gold btn--block">Aplicar filtros</button>
+          {% if has_filters %}<a class="btn btn--ghost btn--block" href="{% url 'catalog:list' %}">Limpar tudo</a>{% endif %}
+        </div>
+      </form>
+    </aside>
+    <div class="filters-backdrop" data-filters-close></div>
+
+    <div class="catalog__results">
+      {% if perfumes %}
+        <div class="grid grid--products">
+          {% for p in perfumes %}{% include "partials/product_card.html" %}{% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+          <nav class="pagination" aria-label="Paginação">
+            {% if page_obj.has_previous %}<a href="?{% query_replace pagina=page_obj.previous_page_number %}" aria-label="Página anterior">‹</a>{% endif %}
+            <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}<a href="?{% query_replace pagina=page_obj.next_page_number %}" aria-label="Próxima página">›</a>{% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="empty empty--big">
+          <p class="empty__title">Nenhum perfume encontrado</p>
+          <p>Tente outro filtro ou fale com a gente — podemos encomendar para você.</p>
+          <a class="btn btn--outline" href="{{ whatsapp_general_url }}" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

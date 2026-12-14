@@ -1,0 +1,32 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Entrar{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block body %}
+<main class="login">
+  <div class="login__card">
+    <div class="login__brand">
+      <span class="mono mono--big">SP</span>
+      <strong>SELECT</strong>
+      <small>PERFUMES</small>
+    </div>
+    <h1 class="login__title">Área do proprietário</h1>
+
+    {% if messages %}{% for m in messages %}<div class="toast toast--{{ m.tags }}">{{ m }}</div>{% endfor %}{% endif %}
+
+    {% if locked %}
+      <div class="alert alert--error">Muitas tentativas incorretas. Por segurança, aguarde alguns minutos e tente novamente.</div>
+    {% endif %}
+    {% if form.non_field_errors and not locked %}
+      <div class="alert alert--error">{{ form.non_field_errors|join:" " }}</div>
+    {% endif %}
+
+    <form method="post" class="login__form" novalidate>
+      {% csrf_token %}
+      <label class="field"><span>Usuário</span>{{ form.username }}</label>
+      <label class="field"><span>Senha</span>{{ form.password }}</label>
+      <button type="submit" class="btn btn--gold btn--block" {% if locked %}disabled{% endif %}>Entrar</button>
+    </form>
+    <a class="login__back" href="{% url 'core:home' %}">← Voltar ao site</a>
+  </div>
+</main>
+{% endblock %}

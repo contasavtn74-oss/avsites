@@ -1,0 +1,34 @@
+# Blueprint do Render: cria o site + banco PostgreSQL de uma vez.
+# No Render: New > Blueprint > selecione este repositório.
+databases:
+  - name: select-perfumes-db
+    plan: free
+    databaseName: selectperfumes
+    user: selectperfumes
+
+services:
+  - type: web
+    name: select-perfumes
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATABASE_URL
+        fromDatabase:
+          name: select-perfumes-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ADMIN_URL
+        sync: false   # você digita no painel do Render (endereço secreto do painel)
+      - key: SITE_URL
+        sync: false   # ex.: https://select-perfumes.onrender.com
+      - key: SEED_DEMO
+        value: "True"
+      - key: SERVE_MEDIA
+        value: "True"

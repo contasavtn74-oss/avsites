@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Banners{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><p class="kicker">Página inicial</p><h1>Banners do início</h1></div>
+</div>
+<p class="hint">Os banners ativos aparecem no topo da página inicial e trocam sozinhos a cada 6 segundos. Use fotos horizontais bonitas (de preferência 1920×1080). Se quiser, envie também uma versão vertical para celular.</p>
+
+<div class="banners">
+  {% for b in objects %}
+    <article class="banner-card{% if not b.is_active %} is-off{% endif %}">
+      <img src="{{ b.image.url }}" alt="">
+      <div class="banner-card__body">
+        <b>{{ b }}</b>
+        <small>Ordem {{ b.order }} · {% if b.is_active %}Ativo{% else %}Desativado{% endif %}</small>
+        <div class="row__actions">
+          <a class="icon-btn" href="{% url 'dashboard:crud_edit' 'banners' b.pk %}" aria-label="Editar banner">✎</a>
+          <a class="icon-btn icon-btn--danger" href="{% url 'dashboard:crud_delete' 'banners' b.pk %}" aria-label="Remover banner">✕</a>
+        </div>
+      </div>
+    </article>
+  {% empty %}
+    <p class="empty">Nenhum banner. O site mostra um fundo elegante padrão com a logo.</p>
+  {% endfor %}
+</div>
+
+<section class="panel">
+  <h2>Adicionar banner</h2>
+  <form method="post" enctype="multipart/form-data" class="form" novalidate>
+    {% csrf_token %}
+    <div class="grid2">
+      {% for field in form %}
+        {% if field.name == "is_active" %}{% include "dashboard/_switch.html" %}{% else %}{% include "dashboard/_field.html" %}{% endif %}
+      {% endfor %}
+    </div>
+    <button class="btn btn--gold" type="submit">Adicionar banner</button>
+  </form>
+</section>
+{% endblock %}

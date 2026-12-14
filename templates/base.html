@@ -1,0 +1,60 @@
+{% load static store_tags %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}Select Perfumes – Importados | O aroma perfeito pra cada momento{% endblock %}</title>
+  <meta name="description" content="{% block description %}Referência em perfumaria importada em São José da Laje – AL. Perfumes masculinos, femininos, unissex, árabes e kits 100% originais. Compre pelo WhatsApp.{% endblock %}">
+  <meta name="theme-color" content="#0E0E0E">
+  <link rel="canonical" href="{% absolute request.path %}">
+
+  {# Open Graph – prévia bonita no WhatsApp, Instagram e Facebook #}
+  <meta property="og:site_name" content="Select Perfumes – Importados">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}Select Perfumes – Importados{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}O aroma perfeito pra cada momento. Perfumaria importada em São José da Laje – AL.{% endblock %}">
+  <meta property="og:url" content="{% absolute request.path %}">
+  {% static 'img/og-default.jpg' as og_default %}
+  <meta property="og:image" content="{% block og_image %}{% absolute og_default %}{% endblock %}">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png">
+  <link rel="apple-touch-icon" href="{% static 'img/favicon.png' %}">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="announce">
+    <div class="announce__track">
+      <span>Perfumes importados 100% originais</span>
+      <span class="announce__dot" aria-hidden="true">✦</span>
+      <span>Atendimento exclusivo pelo WhatsApp</span>
+      <span class="announce__dot" aria-hidden="true">✦</span>
+      <span>São José da Laje – AL</span>
+    </div>
+  </div>
+
+  {% include "partials/header.html" %}
+
+  <main id="conteudo">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/footer.html" %}
+
+  <a class="wa-float" href="{{ whatsapp_general_url }}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+    {% include "partials/icon_whatsapp.html" %}
+    <span class="wa-float__label">Fale conosco</span>
+  </a>
+
+  <script src="{% static 'js/site.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

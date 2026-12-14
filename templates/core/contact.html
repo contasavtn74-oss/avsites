@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Contato e endereço | Select Perfumes – São José da Laje – AL{% endblock %}
+{% block description %}Visite a Select Perfumes na {{ store.address }}. Atendimento pelo WhatsApp {{ store.whatsapp_display }} e Instagram @{{ store.instagram }}.{% endblock %}
+{% block og_title %}Contato | Select Perfumes{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <p class="eyebrow">Fale conosco</p>
+  <h1 class="page-hero__title">Contato</h1>
+</section>
+
+<section class="container contact">
+  <div class="contact__cards">
+    <div class="contact-card reveal">
+      <h2 class="contact-card__title">Endereço</h2>
+      <p>{{ store.address }}</p>
+      <a class="link-gold" href="https://www.google.com/maps/search/?api=1&query={{ store.address|urlencode }}" target="_blank" rel="noopener">Abrir no Google Maps →</a>
+    </div>
+    <div class="contact-card reveal">
+      <h2 class="contact-card__title">WhatsApp</h2>
+      <p>{{ store.whatsapp_display }}</p>
+      <a class="link-gold" href="{{ whatsapp_general_url }}" target="_blank" rel="noopener">Iniciar conversa →</a>
+    </div>
+    <div class="contact-card reveal">
+      <h2 class="contact-card__title">Instagram</h2>
+      <p>@{{ store.instagram }}</p>
+      <a class="link-gold" href="{{ store.instagram_url }}" target="_blank" rel="noopener">Seguir a loja →</a>
+    </div>
+    <div class="contact-card reveal">
+      <h2 class="contact-card__title">Horário de funcionamento</h2>
+      <ul class="hours">{% for line in store.hours_lines %}<li>{{ line }}</li>{% endfor %}</ul>
+    </div>
+  </div>
+
+  <div class="map reveal">
+    <iframe title="Mapa – Select Perfumes" src="https://maps.google.com/maps?q={{ store.address|urlencode }}&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+  </div>
+</section>
+{% endblock %}

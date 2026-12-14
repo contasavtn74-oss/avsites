@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% load store_tags %}
+{% block title %}Início{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="kicker">Bem-vindo(a) de volta</p>
+    <h1>Visão geral da loja</h1>
+  </div>
+  <a class="btn btn--gold" href="{% url 'dashboard:product_add' %}">+ Novo perfume</a>
+</div>
+
+<div class="stats">
+  <a class="stat" href="{% url 'dashboard:products' %}"><strong>{{ stats.total }}</strong><span>Perfumes</span></a>
+  <a class="stat" href="{% url 'dashboard:products' %}?status=disponiveis"><strong>{{ stats.available }}</strong><span>Disponíveis</span></a>
+  <a class="stat" href="{% url 'dashboard:products' %}?status=esgotados"><strong>{{ stats.sold_out }}</strong><span>Esgotados</span></a>
+  <a class="stat" href="{% url 'dashboard:products' %}?status=lancamentos"><strong>{{ stats.launches }}</strong><span>Lançamentos</span></a>
+  <a class="stat" href="{% url 'dashboard:products' %}?status=mais-vendidos"><strong>{{ stats.bestsellers }}</strong><span>Mais vendidos</span></a>
+  <a class="stat" href="{% url 'dashboard:crud_list' 'marcas' %}"><strong>{{ stats.brands }}</strong><span>Marcas</span></a>
+</div>
+
+<section class="panel">
+  <div class="panel__head">
+    <h2>Atualizados recentemente</h2>
+    <a href="{% url 'dashboard:products' %}" class="link">Ver todos →</a>
+  </div>
+  {% include "dashboard/_product_rows.html" with perfumes=recent %}
+</section>
+
+<section class="panel tips">
+  <h2>Atalhos rápidos</h2>
+  <div class="quick">
+    <a href="{% url 'dashboard:product_add' %}">Cadastrar perfume</a>
+    <a href="{% url 'dashboard:crud_list' 'banners' %}">Trocar banner do início</a>
+    <a href="{% url 'dashboard:crud_list' 'marcas' %}">Nova marca</a>
+    <a href="{% url 'dashboard:settings' %}">Horário e foto da fachada</a>
+  </div>
+</section>
+{% endblock %}

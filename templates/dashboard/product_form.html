@@ -1,0 +1,89 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if perfume %}Editar {{ perfume.name }}{% else %}Novo perfume{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="back" href="{% url 'dashboard:products' %}">← Perfumes</a>
+    <h1>{% if perfume %}{{ perfume.name }}{% else %}Novo perfume{% endif %}</h1>
+  </div>
+  {% if perfume %}<a class="btn btn--outline" href="{{ perfume.get_absolute_url }}" target="_blank" rel="noopener">Ver no site ↗</a>{% endif %}
+</div>
+
+{% if form.errors %}<div class="alert alert--error">Confira os campos destacados em vermelho.</div>{% endif %}
+{% for e in form.non_field_errors %}<div class="alert alert--error">{{ e }}</div>{% endfor %}
+
+<form method="post" enctype="multipart/form-data" class="form" novalidate>
+  {% csrf_token %}
+
+  <section class="panel">
+    <h2>Fotos</h2>
+    {% if images %}
+      <p class="hint">A primeira foto é a principal (aparece no catálogo). Marque “Remover” para apagar uma foto.</p>
+      <div class="photos">
+        {% for img in images %}
+          <div class="photo">
+            <img src="{{ img.thumb_url }}" alt="">
+            {% if forloop.first %}<span class="photo__main">Principal</span>{% else %}
+              <button type="submit" class="photo__make" formaction="{% url 'dashboard:image_main' img.pk %}" formnovalidate>Tornar principal</button>
+            {% endif %}
+            <div class="photo__bar">
+              <label>Ordem <input type="number" name="order_image_{{ img.pk }}" value="{{ img.order }}" min="0" class="input input--tiny"></label>
+              <label class="photo__del"><input type="checkbox" name="delete_image_{{ img.pk }}"> Remover</label>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <div class="dropzone" data-dropzone>
+      {{ form.new_images }}
+      <div class="dropzone__text"><b>Toque para escolher fotos</b><span>ou arraste aqui · JPG, PNG ou WebP · várias de uma vez</span></div>
+      <div class="dropzone__preview" data-preview></div>
+    </div>
+    {% for e in form.new_images.errors %}<small class="error">{{ e }}</small>{% endfor %}
+    <p class="hint">As fotos são otimizadas automaticamente (ficam leves sem perder qualidade).</p>
+  </section>
+
+  <section class="panel">
+    <h2>Informações</h2>
+    <div class="grid2">
+      {% include "dashboard/_field.html" with field=form.name wide=True %}
+      {% include "dashboard/_field.html" with field=form.brand %}
+      {% include "dashboard/_field.html" with field=form.volume_ml %}
+      {% include "dashboard/_field.html" with field=form.price %}
+      {% include "dashboard/_field.html" with field=form.promo_price %}
+    </div>
+    <p class="hint">Marca não está na lista? <a class="link" href="{% url 'dashboard:crud_list' 'marcas' %}" target="_blank">Cadastre uma nova marca</a> e recarregue esta página.</p>
+    <div class="field{% if form.categories.errors %} has-error{% endif %}">
+      <label>Categorias <i>*</i></label>
+      <div class="chips-select">{% for c in form.categories %}<label class="chip-check">{{ c.tag }}<span>{{ c.choice_label }}</span></label>{% endfor %}</div>
+      {% for e in form.categories.errors %}<small class="error">{{ e }}</small>{% endfor %}
+    </div>
+    {% include "dashboard/_field.html" with field=form.description wide=True %}
+  </section>
+
+  <section class="panel">
+    <h2>Notas olfativas</h2>
+    <div class="grid3">
+      {% include "dashboard/_field.html" with field=form.notes_top %}
+      {% include "dashboard/_field.html" with field=form.notes_heart %}
+      {% include "dashboard/_field.html" with field=form.notes_base %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Situação e destaque</h2>
+    <div class="switches">
+      {% include "dashboard/_switch.html" with field=form.in_stock %}
+      {% include "dashboard/_switch.html" with field=form.is_new %}
+      {% include "dashboard/_switch.html" with field=form.is_bestseller %}
+      {% include "dashboard/_switch.html" with field=form.is_active %}
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn--gold">Salvar perfume</button>
+    {% if not perfume %}<button type="submit" name="save_add" value="1" class="btn btn--outline">Salvar e cadastrar outro</button>{% endif %}
+    {% if perfume %}<a class="btn btn--danger" href="{% url 'dashboard:product_delete' perfume.pk %}">Remover perfume</a>{% endif %}
+  </div>
+</form>
+{% endblock %}
